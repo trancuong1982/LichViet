@@ -26,7 +26,7 @@ public final class WidgetRenderer {
 
     @SuppressWarnings("unchecked")
     static final Class<? extends BaseWidget>[] PROVIDERS = new Class[]{
-            ClockWidget.class, DateWidget.class, CompactWidget.class, SummaryQuoteWidget.class, MapWidget.class, ArtWidget.class};
+            ClockWidget.class, DateWidget.class, CompactWidget.class, SummaryQuoteWidget.class, MapWidget.class, ArtWidget.class, BigCalWidget.class};
 
     /** Đang tải thời tiết (để hiện "Đang cập nhật…" trên widget). */
     static volatile boolean refreshing = false;
@@ -162,6 +162,7 @@ public final class WidgetRenderer {
         if (cls == SummaryQuoteWidget.class) return "summaryq";
         if (cls == MapWidget.class) return "map";
         if (cls == ArtWidget.class) return "art";
+        if (cls == BigCalWidget.class) return "bigcal";
         return "clock";
     }
     public static Class<? extends BaseWidget> classOf(String type) {
@@ -171,6 +172,7 @@ public final class WidgetRenderer {
             case "summaryq": return SummaryQuoteWidget.class;
             case "map": return MapWidget.class;
             case "art": return ArtWidget.class;
+            case "bigcal": return BigCalWidget.class;
             default: return ClockWidget.class;
         }
     }
@@ -196,6 +198,7 @@ public final class WidgetRenderer {
         if ("summaryq".equals(type)) { Summary.render(c, m, id, f, true); return; }
         if ("map".equals(type)) { MapW.render(c, m, id, f); return; }
         if ("art".equals(type)) { ArtW.render(c, m, id, f); return; }
+        if ("bigcal".equals(type)) { BigCalW.render(c, m, id, f); return; }
         RemoteViews v = new RemoteViews(c.getPackageName(), layoutOf(type));
         boolean auto = "auto".equals(f.theme);
         boolean useDark = "dark".equals(f.theme) || (auto && isNight(c));
