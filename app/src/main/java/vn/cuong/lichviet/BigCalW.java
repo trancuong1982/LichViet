@@ -126,9 +126,8 @@ public final class BigCalW {
         v.setImageViewBitmap(R.id.cal, drawMonthLunar(y, mo, d, personal, p, dens));
         v.setTextViewText(R.id.cal_title, "T" + mo + "/" + y);
         v.setTextColor(R.id.cal_title, p.fg);
-        Calendar e1 = Calendar.getInstance(); e1.clear(); e1.set(y, mo - 1, 1);
-        Lunar.Date a = Lunar.fromSolar(1, mo, y), z = Lunar.fromSolar(e1.getActualMaximum(Calendar.DAY_OF_MONTH), mo, y);
-        v.setTextViewText(R.id.cal_sub, "ÂL tháng " + a.month + (a.month != z.month ? " – " + z.month : "") + " · " + Lunar.canChiYear(z.year));
+        // Chỉ hiện tháng âm của hôm nay
+        v.setTextViewText(R.id.cal_sub, "ÂL tháng " + L.month + (L.leap ? " nhuận" : "") + " · " + Lunar.canChiYear(L.year));
         v.setTextColor(R.id.cal_sub, p.fg2);
 
         // ----- Sự kiện: ngày dương trước · nội dung sau -----

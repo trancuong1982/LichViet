@@ -311,6 +311,21 @@ input[type=range]{width:100%;accent-color:var(--tile)}
     var R = window.WXREAL || {}, k = code === 0 ? (day ? "sun" : "moon") : (code === 1 || code === 2) ? (day ? "partly" : "partly_night") : code >= 95 ? "thunder" : code >= 51 ? "rain" : "cloud";
     return R[k] || "";
   }
+  function moonRingSvg(L, P, light) {
+    var toNew = 30, len = 30;
+    for (var i = 1; i <= 31; i++) { var dt = new Date(y, m - 1, d + i), n = Lunar.solar2Lunar(dt.getDate(), dt.getMonth() + 1, dt.getFullYear()); if (n.day === 1) { toNew = i; len = L.day + i - 1; break; } }
+    var big = L.day === 1 || L.day === 15 ? "Hôm nay" : L.day < 15 ? "còn " + (15 - L.day) + " ngày" : "còn " + toNew + " ngày";
+    var small = L.day === 1 ? "Mùng 1" : L.day === 15 ? "Rằm" : L.day < 15 ? "tới Rằm" : "tới Mùng 1";
+    var ld = L.day, nm = ld === 1 ? "Trăng non" : ld <= 7 ? "Lưỡi liềm đầu" : ld === 8 ? "Thượng huyền" : ld <= 14 ? "Trăng khuyết" : ld === 15 ? "Trăng rằm" : ld <= 21 ? "Trăng khuyết" : ld <= 23 ? "Hạ huyền" : "Lưỡi liềm cuối";
+    var gold = light ? "#B8760A" : "#FFD27A", cx = 44, cy = 46, R = 36, out = "", tx = 0, ty = 0;
+    for (var j = 1; j <= len; j++) { var a = (200 + 140 * (j - 1) / (len - 1)) * Math.PI / 180, x = cx + R * Math.cos(a), yy = cy + R * Math.sin(a);
+      if (j === ld) { tx = x; ty = yy; continue; } var key = j === 1 || j === 15;
+      out += '<circle cx="' + x.toFixed(1) + '" cy="' + yy.toFixed(1) + '" r="' + (key ? 1.9 : 1.3) + '" fill="' + (key ? gold : P.fg) + '" opacity="' + (key ? .95 : j < ld ? .7 : .3) + '"/>'; }
+    var f = (ld - 1) / 29.53, r = 5, k = Math.abs(r * Math.cos(f * 2 * Math.PI)), wax = f < .5, cr = f < .25 || f > .75, ph = "";
+    if (ld !== 1) ph = '<path d="M' + tx + " " + (ty - r) + " A" + r + " " + r + " 0 0 " + (wax ? 1 : 0) + " " + tx + " " + (ty + r) + " A" + k.toFixed(2) + " " + r + " 0 0 " + ((wax ? (cr ? 0 : 1) : (cr ? 1 : 0))) + " " + tx + " " + (ty - r) + 'z" fill="#FFF3CF"/>';
+    return '<svg width="88" height="80" viewBox="0 0 88 80">' + out + '<circle cx="' + tx + '" cy="' + ty + '" r="9" fill="#FFD27A" opacity=".25"/><circle cx="' + tx + '" cy="' + ty + '" r="5" fill="' + (light ? "rgba(45,75,160,.2)" : "rgba(255,255,255,.25)") + '"/>' + ph +
+      '<text x="44" y="44" font-size="8" text-anchor="middle" fill="' + P.fg2 + '">' + nm + '</text><text x="44" y="56" font-size="10" font-weight="800" text-anchor="middle" fill="' + gold + '">' + big + '</text><text x="44" y="67" font-size="8" text-anchor="middle" fill="' + P.fg2 + '">' + small + "</text></svg>";
+  }
   function renderArt() {
     var light = cfg.tone === "light" || (cfg.tone === "auto" && WALL_LIGHT), glass = cfg.style === "glass", solid = cfg.style === "solid";
     var P = light ? { fg: "#16203A", fg2: "rgba(22,32,58,.68)", red: "#E0322A", gold: "#B8760A", good: "#1F7A5C", mid: "#8A6400", acc: "#2D4BA0" }
@@ -336,7 +351,7 @@ input[type=range]{width:100%;accent-color:var(--tile)}
     var clk = '<svg width="104" height="44" viewBox="0 0 104 44"><text x="52" y="32" font-size="30" font-weight="300" letter-spacing="2" text-anchor="middle" fill="' + P.fg + '" fill-opacity=".55">' + (cfg.h24 ? pad(hr) : ((hr % 12) || 12)) + ":" + pad(mi) + "</text>" +
       hand(ha, 15, 3.4, "#E0A020", 3.5) + hand(ma, 21, 1.6, light ? "#16203A" : "#fff", 6) + '<circle cx="52" cy="22" r="2.6" fill="#E0A020"/>' + (cfg.h24 ? "" : '<text x="103" y="42" font-size="9" font-weight="800" text-anchor="end" fill="' + P.fg2 + '">' + (hr < 12 ? "AM" : "PM") + "</text>") + "</svg>";
     $("content").innerHTML = '<div style="display:flex;flex-direction:column;height:240px;gap:4px">' +
-      '<div style="flex:1;display:flex;min-height:0"><div style="flex:1;margin-left:-6px;' + (cfg.weather ? "" : "visibility:hidden") + '">' + (cur ? realIcon(cur.weather_code, cur.is_day) : realIcon(2, 1)) + "</div>" +
+      '<div style="flex:1;display:flex;min-height:0;position:relative"><div style="position:absolute;bottom:0;left:50%;margin-left:-30px;width:88px;height:80px">' + moonRingSvg(L, P, light) + '</div><div style="flex:1;margin-left:-6px;' + (cfg.weather ? "" : "visibility:hidden") + '">' + (cur ? realIcon(cur.weather_code, cur.is_day) : realIcon(2, 1)) + "</div>" +
       '<div style="flex:1.25;display:flex;flex-direction:column;align-items:flex-end;min-width:0"><div style="font-size:10px;font-weight:600;font-style:italic;line-height:1.3;text-align:right;color:' + P.fg2 + ';height:28px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">“' + QUOTE + "</div>" + three + "</div></div>" +
       '<div style="display:flex"><div style="flex:1;min-width:0;' + (cfg.weather ? "" : "visibility:hidden") + '"><div style="display:flex;align-items:baseline;gap:6px"><span style="font-size:28px;font-weight:600;line-height:1">' + (cur ? Math.round(cur.temperature_2m) : "--") + '°</span><b class="ell" style="font-size:11.5px">' + (cur ? WX.desc(cur.weather_code) : "Chưa có dữ liệu") + "</b></div>" +
       '<div class="ell" style="font-size:10px;color:' + P.fg2 + '">' + (cur ? Math.round(w.daily.temperature_2m_max[0]) + "°/" + Math.round(w.daily.temperature_2m_min[0]) + "° · ẩm " + cur.relative_humidity_2m + "%" : "") + "</div>" +
@@ -383,7 +398,7 @@ input[type=range]{width:100%;accent-color:var(--tile)}
       (cfg.weather ? '<div style="margin-top:auto"><div style="display:flex;align-items:center;gap:2px"><span class="wi" style="width:28px;height:28px">' + (cur ? WX.icon(cur.weather_code, cur.is_day) : WX_ICONS.partly_day) + '</span><span style="font-size:24px;font-weight:600;line-height:1">' + (cur ? Math.round(cur.temperature_2m) : "--") + "°</span></div>" +
         '<div class="ell" style="font-size:11px;font-weight:700">' + (cur ? WX.desc(cur.weather_code) : "Chưa có dữ liệu") + '</div><div class="ell" style="font-size:9.5px;color:' + P.fg2 + '">' + (cur ? Math.round(w.daily.temperature_2m_max[0]) + "°/" + Math.round(w.daily.temperature_2m_min[0]) + "° · ẩm " + cur.relative_humidity_2m + "%" : "") + "</div>" +
         (cfg.place && pl ? '<div class="ell" style="font-size:9.5px;font-weight:700">' + placeLbl(pl, false) + "</div>" : "") + "</div>" : "") + "</div>" +
-      '<div style="flex:0.6;min-width:0"><div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:2px"><b style="font-size:12.5px">T' + m + "/" + y + '</b><span class="ell" style="font-size:9px;color:' + P.fg2 + '">ÂL tháng ' + la.month + (la.month !== lz.month ? " – " + lz.month : "") + " · " + Lunar.canChiYear(lz.year) + '</span></div><div style="display:grid;grid-template-columns:repeat(7,1fr);row-gap:1px">' + cells + "</div></div></div>" +
+      '<div style="flex:0.6;min-width:0"><div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:2px"><b style="font-size:12.5px">T' + m + "/" + y + '</b><span class="ell" style="font-size:9px;color:' + P.fg2 + '">ÂL tháng ' + L.month + (L.leap ? " nhuận" : "") + " · " + Lunar.canChiYear(L.year) + '</span></div><div style="display:grid;grid-template-columns:repeat(7,1fr);row-gap:1px">' + cells + "</div></div></div>" +
       '<div style="display:flex;gap:10px"><div style="flex:1;min-width:0">' + evh + "</div>" + tu + "</div>" +
       '<div class="ell" style="border-radius:10px;padding:3px 9px;font-size:10px;font-weight:700;font-style:italic;background:' + (cfg.style === "clear" ? "transparent" : light ? "rgba(45,75,160,.08)" : "rgba(255,255,255,.10)") + '">“ ' + QUOTE + "</div></div>";
   }

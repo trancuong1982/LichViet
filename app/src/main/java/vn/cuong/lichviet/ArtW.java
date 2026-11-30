@@ -9,7 +9,11 @@ import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.RadialGradient;
 import android.graphics.Rect;
+import android.graphics.RectF;
+import android.graphics.Typeface;
 import android.graphics.Shader;
 import android.os.Build;
 import android.text.SpannableStringBuilder;
@@ -72,6 +76,101 @@ public final class ArtW {
         return b;
     }
 
+
+    /* ---------------- Vòng trăng âm lịch ---------------- */
+    static String phaseName(int ld) {
+        if (ld == 1) return "Trăng non";
+        if (ld <= 7) return "Lưỡi liềm đầu";
+        if (ld == 8) return "Thượng huyền";
+        if (ld <= 14) return "Trăng khuyết";
+        if (ld == 15) return "Trăng rằm";
+        if (ld <= 21) return "Trăng khuyết";
+        if (ld <= 23) return "Hạ huyền";
+        return "Lưỡi liềm cuối";
+    }
+
+    /** Vẽ pha trăng thật theo ngày âm (1..30). */
+    static void drawPhase(Canvas cv, float cx, float cy, float r, int ld, int lit, int dark) {
+        Paint pt = new Paint(Paint.ANTI_ALIAS_FLAG);
+        pt.setColor(dark);
+        cv.drawCircle(cx, cy, r, pt);
+        double f = (ld - 1) / 29.53;
+        if (ld == 1) return;
+        boolean waxing = f < 0.5;
+        float k = (float) Math.abs(r * Math.cos(f * 2 * Math.PI));
+        boolean crescent = f < 0.25 || f > 0.75;
+        RectF circ = new RectF(cx - r, cy - r, cx + r, cy + r), ell = new RectF(cx - k, cy - r, cx + k, cy + r);
+        Path path = new Path();
+        path.moveTo(cx, cy - r);
+        if (waxing) {
+            path.arcTo(circ, -90, 180);
+            path.arcTo(ell, 90, crescent ? -180 : 180);
+        } else {
+            path.arcTo(circ, -90, -180);
+            path.arcTo(ell, 90, crescent ? 180 : -180);
+        }
+        path.close();
+        pt.setColor(lit);
+        cv.drawPath(path, pt);
+    }
+
+    /** Vòng cung 30 chấm = 30 ngày tháng âm; chấm vàng = mùng 1 & rằm; trăng hôm nay đúng pha; đếm ngược. */
+    static Bitmap moonRing(int d, int mo, int y, Lunar.Date L, Summary.P p, float dens) {
+        // độ dài tháng âm & số ngày tới mùng 1 / rằm kế tiếp
+        Calendar k = Calendar.getInstance(); k.clear(); k.set(y, mo - 1, d);
+        int toNew = 0, monthLen = 30;
+        for (int i = 1; i <= 31; i++) {
+            k.add(Calendar.DAY_OF_MONTH, 1);
+            Lunar.Date n = Lunar.fromSolar(k.get(Calendar.DAY_OF_MONTH), k.get(Calendar.MONTH) + 1, k.get(Calendar.YEAR));
+            if (n.day == 1) { toNew = i; monthLen = L.day + i - 1; break; }
+        }
+        String big, small;
+        if (L.day == 1) { big = "Hôm nay"; small = "Mùng 1"; }
+        else if (L.day == 15) { big = "Hôm nay"; small = "Rằm"; }
+        else if (L.day < 15) { big = "còn " + (15 - L.day) + " ngày"; small = "tới Rằm"; }
+        else { big = "còn " + toNew + " ngày"; small = "tới Mùng 1"; }
+
+        int W = Math.round(88 * dens), H = Math.round(80 * dens);
+        Bitmap b = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
+        Canvas cv = new Canvas(b);
+        float cx = W / 2f, cy = 46 * dens, R = 36 * dens;
+        int fg = p.fg, gold = p.darkText ? p.gold : 0xFFFFD27A;
+        Paint dot = new Paint(Paint.ANTI_ALIAS_FLAG);
+        double a0 = Math.toRadians(200), span = Math.toRadians(140);
+        float tx = 0, ty = 0;
+        for (int i = 1; i <= monthLen; i++) {
+            double a = a0 + span * (i - 1) / (monthLen - 1);
+            float x = cx + (float) (R * Math.cos(a)), yy = cy + (float) (R * Math.sin(a));
+            if (i == L.day) { tx = x; ty = yy; continue; }
+            boolean key = i == 1 || i == 15;
+            int col = key ? gold : fg;
+            int alpha = key ? 240 : (i < L.day ? 180 : 75);
+            dot.setColor((col & 0x00FFFFFF) | (alpha << 24));
+            cv.drawCircle(x, yy, (key ? 1.9f : 1.3f) * dens, dot);
+        }
+        // trăng hôm nay + quầng sáng
+        Paint glow = new Paint(Paint.ANTI_ALIAS_FLAG);
+        glow.setShader(new RadialGradient(tx, ty, 9 * dens, new int[]{0x66FFD27A, 0x00FFD27A}, null, Shader.TileMode.CLAMP));
+        cv.drawCircle(tx, ty, 9 * dens, glow);
+        drawPhase(cv, tx, ty, 5 * dens, L.day, 0xFFFFF3CF, p.darkText ? 0x332D4BA0 : 0x40FFFFFF);
+        // chữ
+        Paint t = new Paint(Paint.ANTI_ALIAS_FLAG);
+        t.setTextAlign(Paint.Align.CENTER);
+        if (!p.darkText) t.setShadowLayer(2 * dens, 0, dens, 0x55000000);
+        t.setTextSize(8 * dens);
+        t.setColor(p.fg2);
+        cv.drawText(phaseName(L.day), cx, cy - 2 * dens, t);
+        t.setTypeface(Typeface.DEFAULT_BOLD);
+        t.setTextSize(10 * dens);
+        t.setColor(gold);
+        cv.drawText(big, cx, cy + 10 * dens, t);
+        t.setTypeface(Typeface.DEFAULT);
+        t.setTextSize(8 * dens);
+        t.setColor(p.fg2);
+        cv.drawText(small, cx, cy + 21 * dens, t);
+        return b;
+    }
+
     static void render(Context c, AppWidgetManager m, int id, WidgetRenderer.Cfg f) {
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_art);
         boolean glass = "glass".equals(f.style), solid = "solid".equals(f.style);
@@ -118,6 +217,9 @@ public final class ArtW {
         v.setTextViewText(R.id.d_month, ms);
         v.setTextViewText(R.id.d_lunar, "ÂL " + WidgetRenderer.lunarDM(L) + " · " + Lunar.canChiYear(L.year));
         v.setTextColor(R.id.d_lunar, p.fg2);
+
+        // ----- Vòng trăng âm lịch -----
+        v.setImageViewBitmap(R.id.moonring, moonRing(d, mo, y, L, p, dens));
 
         // ----- Tuổi tốt / xấu -----
         int ct = f.tuoi ? WidgetRenderer.chiTuoi(c) : -1;
