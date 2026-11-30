@@ -217,6 +217,45 @@ public final class Weather {
         return R.drawable.wx_cloud;
     }
 
+    /** Ngày hay đêm TẠI THỜI ĐIỂM HIỆN TẠI, theo giờ mọc/lặn của hôm nay (không dùng is_day đã cũ trong bộ nhớ đệm). */
+    public static boolean isDayNow(JSONObject w) {
+        long now = System.currentTimeMillis();
+        long[] rs = sunTimes(w, 0);
+        if (rs != null) return now >= rs[0] && now < rs[1];
+        int h = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY);
+        return h >= 6 && h < 18;
+    }
+
+    /** {mọc, lặn} của ngày (hôm nay + offset) theo giờ máy; null nếu chưa có dữ liệu. */
+    static long[] sunTimes(JSONObject w, int offset) {
+        try {
+            JSONObject d = w.getJSONObject("daily");
+            org.json.JSONArray t = d.getJSONArray("time"), sr = d.getJSONArray("sunrise"), ss = d.getJSONArray("sunset");
+            java.text.SimpleDateFormat day = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US);
+            java.util.Calendar k = java.util.Calendar.getInstance();
+            k.add(java.util.Calendar.DAY_OF_MONTH, offset);
+            String key = day.format(k.getTime());
+            java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm", java.util.Locale.US);
+            for (int i = 0; i < t.length(); i++)
+                if (key.equals(t.getString(i))) return new long[]{f.parse(sr.getString(i)).getTime(), f.parse(ss.getString(i)).getTime()};
+        } catch (Exception ignored) {}
+        return null;
+    }
+
+    /** Thời điểm mọc/lặn kế tiếp (để vẽ lại widget đúng lúc chuyển ngày/đêm); -1 nếu không rõ. */
+    public static long nextSunEvent(Context c) {
+        JSONObject w = cached(c);
+        if (w == null) return -1;
+        long now = System.currentTimeMillis();
+        for (int off = 0; off <= 1; off++) {
+            long[] rs = sunTimes(w, off);
+            if (rs == null) continue;
+            if (rs[0] > now) return rs[0];
+            if (rs[1] > now) return rs[1];
+        }
+        return -1;
+    }
+
     /** Biểu tượng sinh động (có chuyển màu) cho widget bản đồ. */
     public static int iconVivid(int code, boolean day) {
         if (code == 0) return day ? R.drawable.wxv_sun : R.drawable.wxv_moon;

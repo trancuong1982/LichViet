@@ -371,7 +371,7 @@ public final class WidgetRenderer {
         try {
             JSONObject cur = w.getJSONObject("current");
             int code = cur.optInt("weather_code", 3);
-            v.setImageViewResource(R.id.wx_icon, Weather.iconRes(code, cur.optInt("is_day", 1) == 1));
+            v.setImageViewResource(R.id.wx_icon, Weather.iconRes(code, Weather.isDayNow(w)));
             v.setTextViewText(R.id.wx_temp, Math.round(cur.optDouble("temperature_2m", 0)) + "°");
             p.fg(R.id.wx_temp);
             if (full) {
@@ -438,7 +438,7 @@ public final class WidgetRenderer {
         t.set(Calendar.MINUTE, 0);
         t.set(Calendar.SECOND, 15);
         Intent i = new Intent(c, UpdateReceiver.class).setAction(UpdateReceiver.ACTION_MIDNIGHT);
-        am.set(AlarmManager.RTC, t.getTimeInMillis(), PendingIntent.getBroadcast(c, 77, i,
+        am.setAndAllowWhileIdle(AlarmManager.RTC, t.getTimeInMillis(), PendingIntent.getBroadcast(c, 77, i,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
         scheduleGreeting(c, am);
     }
@@ -452,9 +452,13 @@ public final class WidgetRenderer {
         for (int mk : marks) if (mk > h) { next = mk; break; }
         if (next < 0) { t.add(Calendar.DAY_OF_MONTH, 1); next = 6; }
         t.set(Calendar.HOUR_OF_DAY, next);
+        long at = t.getTimeInMillis();
+        // Vẽ lại đúng lúc mặt trời mọc/lặn (đổi trăng ↔ nắng, chòm sao ↔ đàn chim)
+        long sun = Weather.nextSunEvent(c);
+        if (sun > System.currentTimeMillis() && sun + 30_000 < at) at = sun + 30_000;
         Intent i = new Intent(c, UpdateReceiver.class).setAction(UpdateReceiver.ACTION_MIDNIGHT);
-        am.set(AlarmManager.RTC, t.getTimeInMillis(), PendingIntent.getBroadcast(c, 79, i,
-                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+        PendingIntent pi = PendingIntent.getBroadcast(c, 79, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        am.setAndAllowWhileIdle(AlarmManager.RTC, at, pi);
     }
 
     /** Tự cập nhật thời tiết theo chu kỳ người dùng chọn (15/30/60 phút). */

@@ -337,7 +337,7 @@ public final class ArtW {
             try {
                 JSONObject cur = w.getJSONObject("current"), dl = w.getJSONObject("daily");
                 int code = cur.optInt("weather_code", 3);
-                v.setImageViewResource(R.id.wx_icon, iconReal(code, cur.optInt("is_day", 1) == 1));
+                v.setImageViewResource(R.id.wx_icon, iconReal(code, Weather.isDayNow(w)));
                 v.setTextViewText(R.id.wx_temp, Math.round(cur.optDouble("temperature_2m", 0)) + "°");
                 v.setTextViewText(R.id.wx_desc, Weather.desc(code));
                 v.setTextViewText(R.id.wx_hilo, Math.round(dl.getJSONArray("temperature_2m_max").optDouble(0, 0)) + "°/"
@@ -354,8 +354,7 @@ public final class ArtW {
         v.setOnClickPendingIntent(R.id.wx_icon, PendingIntent.getBroadcast(c, 6000 + id, r, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
 
         // ----- Bầu trời: đêm = chòm sao, ngày = đàn chim -----
-        boolean night = hour < 6 || hour >= 18;
-        if (w != null) { JSONObject cu = w.optJSONObject("current"); if (cu != null && cu.has("is_day")) night = cu.optInt("is_day", 1) == 0; }
+        boolean night = !Weather.isDayNow(w);      // theo giờ mọc/lặn thực tế hôm nay
         v.setImageViewBitmap(R.id.sky, sky(night, p, dens));
 
         String place = Weather.place(c);

@@ -191,7 +191,7 @@ public final class BigCalW {
             try {
                 JSONObject cur = w.getJSONObject("current"), dl = w.getJSONObject("daily");
                 int code = cur.optInt("weather_code", 3);
-                v.setImageViewResource(R.id.wx_icon, Weather.iconVivid(code, cur.optInt("is_day", 1) == 1));
+                v.setImageViewResource(R.id.wx_icon, Weather.iconVivid(code, Weather.isDayNow(w)));
                 v.setTextViewText(R.id.wx_temp, Math.round(cur.optDouble("temperature_2m", 0)) + "°");
                 v.setTextViewText(R.id.wx_desc, Weather.desc(code));
                 v.setTextViewText(R.id.wx_hilo, Math.round(dl.getJSONArray("temperature_2m_max").optDouble(0, 0)) + "°/"
