@@ -7,6 +7,7 @@ import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
+import android.graphics.DashPathEffect;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Path;
@@ -171,6 +172,62 @@ public final class ArtW {
         return b;
     }
 
+
+    /* ---------------- Bầu trời: chòm sao (đêm) / đàn chim (ngày) ---------------- */
+    static Bitmap sky(boolean night, Summary.P p, float dens) {
+        int W = Math.round(78 * dens), H = Math.round(38 * dens);
+        Bitmap b = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
+        Canvas cv = new Canvas(b);
+        float s = W / 92f;                       // hệ toạ độ thiết kế 92×44
+        Paint pt = new Paint(Paint.ANTI_ALIAS_FLAG);
+        int gold = p.darkText ? p.gold : 0xFFFFD27A;
+        if (night) {
+            float[][] dust = {{14, 6, .5f}, {30, 36, .4f}, {46, 40, .35f}, {60, 30, .5f}, {74, 36, .3f}, {88, 24, .45f}, {4, 14, .3f}};
+            int star = p.darkText ? 0xFF2D4BA0 : 0xFFFFF6DA;
+            for (float[] d : dust) { pt.setColor((star & 0x00FFFFFF) | ((int) (d[2] * 255) << 24)); cv.drawCircle(d[0] * s, d[1] * s, .6f * s, pt); }
+            float[][] st = {{8, 30}, {22, 18}, {38, 24}, {52, 10}, {66, 16}, {80, 6}};
+            Paint ln = new Paint(Paint.ANTI_ALIAS_FLAG);
+            ln.setStyle(Paint.Style.STROKE); ln.setStrokeWidth(.8f * s);
+            ln.setColor((p.fg & 0x00FFFFFF) | 0x48000000);
+            for (int i = 0; i + 1 < st.length; i++) cv.drawLine(st[i][0] * s, st[i][1] * s, st[i + 1][0] * s, st[i + 1][1] * s, ln);
+            for (int i = 0; i < st.length; i++) {
+                float r = (i == 3 || i == 5 ? 1.9f : 1.3f) * s;
+                pt.setColor((gold & 0x00FFFFFF) | 0x1F000000); cv.drawCircle(st[i][0] * s, st[i][1] * s, r * 2.6f, pt);
+                pt.setColor(star); cv.drawCircle(st[i][0] * s, st[i][1] * s, r, pt);
+            }
+            for (float[] sp : new float[][]{{52, 10, 4.5f}, {80, 6, 3.5f}}) {      // sao lấp lánh 4 cánh
+                float x = sp[0] * s, y = sp[1] * s, z = sp[2] * s, q = z * .25f;
+                Path pa = new Path();
+                pa.moveTo(x, y - z); pa.lineTo(x + q, y - q); pa.lineTo(x + z, y); pa.lineTo(x + q, y + q);
+                pa.lineTo(x, y + z); pa.lineTo(x - q, y + q); pa.lineTo(x - z, y); pa.lineTo(x - q, y - q); pa.close();
+                pt.setColor((star & 0x00FFFFFF) | 0xD9000000); cv.drawPath(pa, pt);
+            }
+        } else {
+            Paint tr = new Paint(Paint.ANTI_ALIAS_FLAG);
+            tr.setStyle(Paint.Style.STROKE); tr.setStrokeWidth(.9f * s);
+            tr.setColor((gold & 0x00FFFFFF) | 0x73000000);
+            tr.setPathEffect(new DashPathEffect(new float[]{1.5f * s, 3 * s}, 0));
+            Path t = new Path();
+            t.moveTo(4 * s, 38 * s); t.quadTo(30 * s, 34 * s, 46 * s, 22 * s); t.quadTo(62 * s, 10 * s, 88 * s, 8 * s);
+            cv.drawPath(t, tr);
+            int bc = p.darkText ? 0xFF2A3350 : 0xFFF4F7FF;
+            float[][] birds = {{62, 14, 8, .95f}, {46, 24, 6, .8f}, {78, 26, 5, .65f}, {30, 30, 4, .5f}};
+            for (float[] bd : birds) {
+                float x = bd[0] * s, y = bd[1] * s, z = bd[2] * s;
+                Path pa = new Path();
+                pa.moveTo(x - z, y - z * .35f);
+                pa.quadTo(x - z * .45f, y - z * .75f, x, y);
+                pa.quadTo(x + z * .45f, y - z * .75f, x + z, y - z * .35f);
+                pa.quadTo(x + z * .45f, y - z * .45f, x, y + z * .15f);
+                pa.quadTo(x - z * .45f, y - z * .45f, x - z, y - z * .35f);
+                pa.close();
+                pt.setColor((bc & 0x00FFFFFF) | ((int) (bd[3] * 255) << 24));
+                cv.drawPath(pa, pt);
+            }
+        }
+        return b;
+    }
+
     static void render(Context c, AppWidgetManager m, int id, WidgetRenderer.Cfg f) {
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_art);
         boolean glass = "glass".equals(f.style), solid = "solid".equals(f.style);
@@ -209,12 +266,11 @@ public final class ArtW {
 
         // ----- Số ngày 3D + thứ, tháng, âm lịch -----
         v.setImageViewBitmap(R.id.big3d, tall3D((d < 10 ? "0" : "") + d, kind, p, dens, 150, 92));
-        v.setTextViewText(R.id.d_weekday, WidgetRenderer.THU[wd].toUpperCase(new java.util.Locale("vi")));
+        v.setTextViewText(R.id.d_weekday, WidgetRenderer.THU[wd]);
         v.setTextColor(R.id.d_weekday, kc);
-        SpannableStringBuilder ms = new SpannableStringBuilder();
-        Summary.append(ms, "Tháng " + mo, p.fg, true);
-        Summary.append(ms, " " + y, p.fg, false);
-        v.setTextViewText(R.id.d_month, ms);
+        v.setTextViewText(R.id.d_month, "Tháng " + mo + " · " + y);
+        v.setTextColor(R.id.d_month, p.fg);
+        v.setInt(R.id.d_rule, "setColorFilter", p.darkText ? p.gold : 0xFFFFD27A);
         v.setTextViewText(R.id.d_lunar, "ÂL " + WidgetRenderer.lunarDM(L) + " · " + Lunar.canChiYear(L.year));
         v.setTextColor(R.id.d_lunar, p.fg2);
 
@@ -296,6 +352,11 @@ public final class ArtW {
         Intent r = new Intent(c, ArtWidget.class).setAction(BaseWidget.ACTION_REFRESH);
         v.setOnClickPendingIntent(R.id.wx_col, PendingIntent.getBroadcast(c, 5000 + id, r, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
         v.setOnClickPendingIntent(R.id.wx_icon, PendingIntent.getBroadcast(c, 6000 + id, r, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+
+        // ----- Bầu trời: đêm = chòm sao, ngày = đàn chim -----
+        boolean night = hour < 6 || hour >= 18;
+        if (w != null) { JSONObject cu = w.optJSONObject("current"); if (cu != null && cu.has("is_day")) night = cu.optInt("is_day", 1) == 0; }
+        v.setImageViewBitmap(R.id.sky, sky(night, p, dens));
 
         String place = Weather.place(c);
         String s = WidgetRenderer.shortPlace(place), pv = WidgetRenderer.province(place);
