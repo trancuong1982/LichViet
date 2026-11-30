@@ -210,7 +210,7 @@ public final class Summary {
         for (int t : q ? new int[]{R.id.t_l1} : new int[]{R.id.t_l1, R.id.t_l2, R.id.t_l3}) v.setTextColor(t, p.fg);
         if (ct >= 0) {
             int lunarYear = Lunar.namAmTuoi(birthD(c), birthM(c), birthY(c));
-            v.setTextViewText(R.id.t_head, "TUỔI " + Lunar.canChiYear(lunarYear).toUpperCase());
+            v.setTextViewText(R.id.t_head, "Tuổi " + Lunar.canChiYear(lunarYear));
             SpannableStringBuilder dots = new SpannableStringBuilder();
             for (int k = 0; k < 5; k++) append(dots, "●", k < g.diem ? mc : (mc & 0x00FFFFFF) | 0x4D000000, false);
             v.setTextViewText(R.id.t_dots, dots);
@@ -226,7 +226,7 @@ public final class Summary {
             v.setTextViewText(R.id.t_l3, reason(g.quanHe == -1 ? -1 : g.quanHe > 0 ? 1 : 0, qh, p));
             }
         } else {
-            v.setTextViewText(R.id.t_head, "XEM NGÀY " + Lunar.canChiDay(L.jd).toUpperCase());
+            v.setTextViewText(R.id.t_head, "Xem ngày " + Lunar.canChiDay(L.jd));
             v.setTextViewText(R.id.t_dots, "");
             v.setTextViewText(R.id.t_muc, g.hoangDao ? "Hoàng đạo" : "Hắc đạo");
             v.setTextColor(R.id.t_muc, g.hoangDao ? p.good : p.red);
