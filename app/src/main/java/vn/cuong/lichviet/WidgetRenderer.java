@@ -224,10 +224,11 @@ public final class WidgetRenderer {
             case "date": renderDate(c, p, f, d, mo, y, wd, week, Lu); dayColors(p, kind); break;
             case "compact":
                 clock(p, f);
-                v.setTextViewText(R.id.date, THU_NGAN[wd] + ", " + two(d) + "/" + two(mo) + (f.week ? " · W" + week : ""));
+                v.setTextViewText(R.id.date, THU[wd] + " · " + two(d) + "/" + two(mo));
                 p.day(R.id.date, kind, false);
-                v.setViewVisibility(R.id.lunar, f.lunar ? View.VISIBLE : View.GONE);
-                v.setTextViewText(R.id.lunar, "ÂL " + lunarDM(Lu) + " · " + Lunar.canChiYear(Lu.year));
+                v.setViewVisibility(R.id.lunar, (f.lunar || f.week) ? View.VISIBLE : View.GONE);
+                v.setTextViewText(R.id.lunar, (f.week ? "W" + week + (f.lunar ? " · " : "") : "")
+                        + (f.lunar ? "ÂL " + lunarDM(Lu) + " · " + Lunar.canChiYear(Lu.year) : ""));
                 if (kind == 2) p.gold(R.id.lunar); else p.fg2(R.id.lunar);
                 p.tint(R.id.divider, false);
                 current(c, p, f, w, false);
@@ -405,7 +406,7 @@ public final class WidgetRenderer {
         if (wd == 0) p.red(R.id.d_weekday); else p.fg(R.id.d_weekday);
         v.setTextViewText(R.id.d_day, String.valueOf(d));
         p.acc(R.id.d_day);
-        v.setTextViewText(R.id.d_month, "T" + mo + "/" + y);
+        v.setTextViewText(R.id.d_month, "Tháng " + mo + " / " + y);
         p.fg2(R.id.d_month);
         v.setViewVisibility(R.id.week_box, f.week ? View.VISIBLE : View.GONE);
         v.setTextViewText(R.id.week, "W" + week);
@@ -418,7 +419,7 @@ public final class WidgetRenderer {
         p.fg2(R.id.d_l2);
         int ct = f.tuoi ? chiTuoi(c) : -1;
         Lunar.DanhGia g = Lunar.danhGia(d, mo, y, ct);
-        if (ct >= 0) v.setTextViewText(R.id.d_l3, "Tuổi " + Lunar.CHI[ct] + ": " + g.muc);
+        if (ct >= 0) v.setTextViewText(R.id.d_l3, "● Tuổi " + Lunar.CHI[ct] + " · Ngày " + g.muc);
         else v.setTextViewText(R.id.d_l3, "Ngày " + (g.hoangDao ? "Hoàng đạo" : "Hắc đạo") + " · " + g.than);
         v.setTextViewText(R.id.d_l4, "Giờ tốt: " + Lunar.gioTot(Lu.jd, ct, 4));
         if (ct >= 0) { if (g.diem >= 4) p.col(R.id.d_l3, "setTextColor", p.L.acc, p.D.acc); else if (g.diem <= 2) p.red(R.id.d_l3); else p.fg(R.id.d_l3); }
