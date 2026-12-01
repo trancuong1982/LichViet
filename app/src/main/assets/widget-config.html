@@ -186,8 +186,7 @@ input[type=range]{width:100%;accent-color:var(--tile)}
     var greet = hr >= 6 && hr < 12 ? "Buổi sáng an lành" : hr >= 12 && hr < 15 ? "Buổi trưa vui vẻ" : hr >= 15 && hr < 18 ? "Buổi chiều bình an" : hr >= 18 && hr < 22 ? "Buổi tối hạnh phúc" : "Chúc ngủ ngon";
     var face = red ? ["#FFE9E5", "#FF4D3D"] : kd === 2 ? ["#FFF6D6", "#FFB020"] : P.face, ex = red ? "#B3261E" : kd === 2 ? "#B36B00" : P.ex;
     var base = "position:absolute;left:0;right:6px;top:0;bottom:6px;text-align:center;font-size:72px;font-weight:900;line-height:76px;letter-spacing:-2px";
-    var three = '<div style="position:relative;height:80px;width:108px;margin:0 auto"><div style="' + base + ";color:" + ex + ";text-shadow:1px 1px 0 " + ex + ",2px 2px 0 " + ex + ",3px 3px 0 " + ex + ",4px 4px 0 " + ex + ',6px 8px 10px rgba(0,0,0,.35)">' + d + '</div><div style="' + base +
-      ";text-shadow:none;background:linear-gradient(180deg," + face[0] + " 10%," + face[1] + ' 92%);-webkit-background-clip:text;background-clip:text;color:transparent">' + d + "</div></div>";
+    var three = '<div style="display:flex;justify-content:center">' + num3A(String(d), red ? 1 : kd, light, 70, 100, 84, false, false) + "</div>";
     // lịch tháng
     var first = new Date(y, m - 1, 1), st = (first.getDay() + 6) % 7, days = new Date(y, m, 0).getDate(), rows = Math.ceil((st + days) / 7);
     var cal = '<div style="display:grid;grid-template-columns:repeat(7,1fr);row-gap:2px;text-align:center">' + ["T2", "T3", "T4", "T5", "T6", "T7", "CN"].map(function (n, i) { return '<span style="font-size:10px;font-weight:700;color:' + (i >= 5 ? P.red : P.fg) + '">' + n + "</span>"; }).join("");
@@ -267,8 +266,7 @@ input[type=range]{width:100%;accent-color:var(--tile)}
     var face = kind === 1 ? ["#FFE9E5", "#FF4D3D"] : kind === 2 ? ["#FFF6D6", "#FFB020"] : P.face, ex = kind === 1 ? "#B3261E" : kind === 2 ? "#B36B00" : P.ex;
     var hr = now.getHours(), greet = hr >= 6 && hr < 12 ? "Buổi sáng an lành" : hr >= 12 && hr < 15 ? "Buổi trưa vui vẻ" : hr >= 15 && hr < 18 ? "Buổi chiều bình an" : hr >= 18 && hr < 22 ? "Buổi tối hạnh phúc" : "Chúc ngủ ngon";
     var base = "position:absolute;left:0;top:0;font-size:56px;font-weight:900;line-height:60px;letter-spacing:-2px";
-    var three = '<div style="position:relative;height:62px;width:74px;flex:none"><div style="' + base + ";color:" + ex + ";text-shadow:1px 1px 0 " + ex + ",2px 2px 0 " + ex + ",3px 3px 0 " + ex + ",4px 4px 0 " + ex + ',6px 8px 10px rgba(0,0,0,.35)">' + d + '</div><div style="' + base +
-      ";text-shadow:none;background:linear-gradient(180deg," + face[0] + " 10%," + face[1] + ' 92%);-webkit-background-clip:text;background-clip:text;color:transparent">' + d + "</div></div>";
+    var three = num3A(String(d), kind, light, 54, 74, 62, false, false);
     var rem = [];
     (EVENTS || builtinEvents()).forEach(function (e) { if (e.y === y && e.m === m && e.d === d) { var c = e.kind === 0 ? P.acc : e.kind === 1 ? P.red : P.gold; var it = '<div class="ell" style="font-size:10px;font-weight:700;color:' + (e.kind === 0 ? P.fg : c) + '"><span style="color:' + c + '">●</span> ' + e.title + "</div>"; if (e.kind === 0) rem.unshift(it); else rem.push(it); } });
     if (!EVENTS && mk) rem.push('<div class="ell" style="font-size:10px;font-weight:700;color:' + P.gold + '">● ' + (L.day === 1 ? "Mùng 1" : "Rằm") + " tháng " + THANG[L.month] + "</div>");
@@ -355,7 +353,7 @@ input[type=range]{width:100%;accent-color:var(--tile)}
     var ex = kind === 1 ? "#B3261E" : kind === 2 ? "#B36B00" : light ? "#8C97B8" : "#3F6BE8", num = pad(d), st = [];
     for (var i = 1; i <= 6; i++) st.push((i * .6).toFixed(1) + "px " + (i * .9).toFixed(1) + "px 0 " + ex);
     var base = "position:absolute;right:0;top:-12px;font-size:108px;font-weight:900;line-height:108px;letter-spacing:-2px;transform:scaleX(.62);transform-origin:right top;white-space:nowrap";
-    var three = '<div style="position:relative;height:88px;width:100px"><div style="' + base + ";color:" + ex + ";text-shadow:" + st.join(",") + ',4px 10px 14px rgba(0,0,0,.35)">' + num + '</div><div style="' + base + ";text-shadow:none;background:linear-gradient(180deg," + face[0] + " 15%," + face[1] + ' 95%);-webkit-background-clip:text;background-clip:text;color:transparent">' + num + "</div></div>";
+    var three = num3A(String(d), kind, light, 104, 100, 92, true, true);
     var evs = (EVENTS || builtinEvents()).filter(function (e) { return new Date(e.y, e.m - 1, e.d) >= new Date(y, m - 1, d); }).slice(0, 3).map(function (e) {
       var c = e.kind === 0 ? P.acc : e.kind === 1 ? P.red : P.gold, today = e.y === y && e.m === m && e.d === d;
       return '<div class="ell" style="font-size:10.5px;line-height:17px"><span style="color:' + c + '">●</span> <b>' + (today ? "Hôm nay" : pad(e.d) + "/" + pad(e.m)) + '</b><span style="color:' + P.fg2 + '">  ·  </span><span style="color:' + (e.kind === 0 ? P.fg : c) + ';font-weight:' + (e.kind === 0 ? 400 : 700) + '">' + e.title + "</span></div>"; }).join("");
@@ -387,7 +385,7 @@ input[type=range]{width:100%;accent-color:var(--tile)}
     var greet = hr >= 6 && hr < 12 ? "Buổi sáng an lành" : hr >= 12 && hr < 15 ? "Buổi trưa vui vẻ" : hr >= 15 && hr < 18 ? "Buổi chiều bình an" : hr >= 18 && hr < 22 ? "Buổi tối hạnh phúc" : "Chúc ngủ ngon";
     var face = kind === 1 ? ["#FFE9E5", "#FF4D3D"] : kind === 2 ? ["#FFF6D6", "#FFB020"] : light ? ["#B9D0FF", "#4A78FF"] : ["#fff", "#fff"], ex = kind === 1 ? "#B3261E" : kind === 2 ? "#B36B00" : light ? "#2342A8" : "#3F6BE8";
     var base = "position:absolute;left:0;top:0;font-size:46px;font-weight:900;line-height:50px;letter-spacing:-2px";
-    var three = '<div style="position:relative;height:50px;width:56px;flex:none"><div style="' + base + ";color:" + ex + ";text-shadow:1px 1px 0 " + ex + ",2px 2px 0 " + ex + ",3px 3px 0 " + ex + '">' + d + '</div><div style="' + base + ";text-shadow:none;background:linear-gradient(180deg," + face[0] + " 10%," + face[1] + ' 92%);-webkit-background-clip:text;background-clip:text;color:transparent">' + d + "</div></div>";
+    var three = num3A(String(d), kind, light, 44, 56, 50, false, false);
     var first = new Date(y, m - 1, 1), st = (first.getDay() + 6) % 7, days = new Date(y, m, 0).getDate(), rows = Math.ceil((st + days) / 7), cells = "";
     ["T2", "T3", "T4", "T5", "T6", "T7", "CN"].forEach(function (t, i) { cells += '<div style="text-align:center;font-size:9.5px;font-weight:800;color:' + (i >= 5 ? P.red : P.fg2) + '">' + t + "</div>"; });
     var evs = EVENTS || builtinEvents(), pers = {};
@@ -417,6 +415,17 @@ input[type=range]{width:100%;accent-color:var(--tile)}
       '<div style="flex:0.6;min-width:0"><div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:2px"><b style="font-size:12.5px">T' + m + "/" + y + '</b><span class="ell" style="font-size:9px;color:' + P.fg2 + '">ÂL tháng ' + L.month + (L.leap ? " nhuận" : "") + " · " + Lunar.canChiYear(L.year) + '</span></div><div style="display:grid;grid-template-columns:repeat(7,1fr);row-gap:1px">' + cells + "</div></div></div>" +
       '<div style="display:flex;gap:10px"><div style="flex:1;min-width:0">' + evh + "</div>" + tu + "</div>" +
       '<div class="ell" style="border-radius:10px;padding:3px 9px;font-size:10px;font-weight:700;font-style:italic;background:' + (cfg.style === "clear" ? "transparent" : light ? "rgba(45,75,160,.08)" : "rgba(255,255,255,.10)") + '">“ ' + QUOTE + "</div></div>";
+  }
+  /* Mẫu A "Khối dày nổi" – số ngày 3D dùng chung */
+  function num3A(num, kind, light, fs, w, h, cond, right) {
+    var f = kind === 1 ? ["#FFE9E5", "#FF4D3D", "#B3261E", "#7A140F"] : kind === 2 ? ["#FFF6D6", "#FFB020", "#B36B00", "#7A4700"] : light ? ["#6E95FF", "#2F55D4", "#1E3A9E", "#13286E"] : ["#FFFFFF", "#DCE6FF", "#3F6BE8", "#1E3A9E"];
+    var u = fs / 84, st = [];
+    for (var i = 1; i <= 9; i++) st.push((i * .7 * u).toFixed(1) + "px " + (i * u).toFixed(1) + "px 0 " + (i >= 7 ? f[3] : f[2]));
+    st.push((10 * u).toFixed(1) + "px " + (15 * u).toFixed(1) + "px " + (8 * u).toFixed(1) + "px rgba(0,0,0,.45)");
+    var base = "position:absolute;" + (right ? "right:" + (18 * u).toFixed(0) + "px;" : "left:0;right:" + (14 * u).toFixed(0) + "px;text-align:center;") + "top:0;font-size:" + fs + "px;font-weight:900;line-height:" + fs + "px;letter-spacing:-2px;white-space:nowrap" + (cond ? ";transform:scaleX(.62);transform-origin:right top" : "");
+    return '<div style="position:relative;height:' + h + "px;width:" + w + 'px;flex:none"><div style="' + base + ";color:" + f[2] + ";text-shadow:" + st.join(",") + '">' + num + '</div><div style="' + base +
+      ";background:linear-gradient(180deg," + f[0] + " 20%," + f[1] + ' 100%);-webkit-background-clip:text;background-clip:text;color:transparent">' + num + '</div><div style="' + base +
+      ';background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,0) 35%);-webkit-background-clip:text;background-clip:text;color:transparent">' + num + "</div></div>";
   }
   function render() {
     if (TYPE === "map") { renderMap(); return; }

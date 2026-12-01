@@ -38,43 +38,9 @@ public final class ArtW {
         return R.drawable.wxr_cloud;
     }
 
-    /** Số ngày 3D cao, chữ hẹp (2 chữ số). kind: 0 thường, 1 đỏ, 2 vàng. */
+    /** Số ngày 3D cao, chữ hẹp (hiển thị 1, không 01). kind: 0 thường, 1 đỏ, 2 vàng. */
     static Bitmap tall3D(String num, int kind, Summary.P p, float dens, int wDp, int hDp) {
-        int W = Math.round(wDp * dens), H = Math.round(hDp * dens);
-        Bitmap b = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
-        Canvas cv = new Canvas(b);
-        Paint pt = new Paint(Paint.ANTI_ALIAS_FLAG);
-        pt.setTypeface(Summary.heavy());
-        pt.setTextScaleX(0.62f);
-        float pad = 6 * dens, exX = 3.6f * dens, exY = 5.4f * dens;
-        pt.setTextSize(100 * dens);
-        Rect bd = new Rect();
-        pt.getTextBounds(num, 0, num.length(), bd);
-        float sc = Math.min((H - exY - 2 * pad) / bd.height(), (W - exX - 2 * pad) / pt.measureText(num));
-        pt.setTextSize(100 * dens * sc);
-        pt.getTextBounds(num, 0, num.length(), bd);
-        float tw = pt.measureText(num);
-        float x = W - pad - exX - tw, yb = pad - bd.top;           // canh phải, sát trên
-        boolean red = kind == 1, gold = kind == 2;
-        int ex, fTop, fBot;
-        if (red) { ex = p.exRed; fTop = p.faceRedTop; fBot = p.faceRedBot; }
-        else if (gold) { ex = p.exGold; fTop = p.faceGoldTop; fBot = p.faceGoldBot; }
-        else if (p.darkText) { ex = 0xFF8C97B8; fTop = 0xFF3A4566; fBot = 0xFF0E1426; }
-        else { ex = 0xFF3F6BE8; fTop = 0xFFFFFFFF; fBot = 0xFFE4ECFF; }
-        // bóng mềm (nằm gọn trong lề, không tạo khung)
-        pt.setColor(ex);
-        pt.setShadowLayer(3.5f * dens, 1.5f * dens, 2.5f * dens, 0x59000000);
-        cv.drawText(num, x + exX, yb + exY, pt);
-        pt.clearShadowLayer();
-        // khối nổi xiên
-        int steps = 6;
-        for (int i = steps; i >= 1; i--) cv.drawText(num, x + exX * i / steps, yb + exY * i / steps, pt);
-        float top = yb + bd.top, bot = yb + bd.bottom;
-        pt.setShader(new LinearGradient(0, top, 0, bot, fTop, fBot, Shader.TileMode.CLAMP));
-        cv.drawText(num, x, yb, pt);
-        pt.setShader(new LinearGradient(0, top, 0, top + (bot - top) * 0.32f, 0x8CFFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP));
-        cv.drawText(num, x, yb, pt);
-        return b;
+        return Summary.draw3DA(num, kind, p, dens, wDp, hDp, 0.62f, true);   // Mẫu A, chữ hẹp, canh phải
     }
 
 
@@ -265,7 +231,7 @@ public final class ArtW {
         v.setOnClickPendingIntent(R.id.quote_box, PendingIntent.getBroadcast(c, 4000 + id, nq, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
 
         // ----- Số ngày 3D + thứ, tháng, âm lịch -----
-        v.setImageViewBitmap(R.id.big3d, tall3D((d < 10 ? "0" : "") + d, kind, p, dens, 150, 92));
+        v.setImageViewBitmap(R.id.big3d, tall3D(String.valueOf(d), kind, p, dens, 150, 92));
         v.setTextViewText(R.id.d_weekday, WidgetRenderer.THU[wd]);
         v.setTextColor(R.id.d_weekday, kc);
         v.setTextViewText(R.id.d_month, "Tháng " + mo + " · " + y);

@@ -323,43 +323,67 @@ public final class Summary {
 
     /** kind: 0 thường, 1 đỏ (T7/CN/lễ), 2 vàng (mùng 1, rằm) */
     public static Bitmap draw3D(String num, int kind, P p, float dens, int wDp, int hDp) {
-        boolean red = kind == 1, gold = kind == 2;
+        return draw3DA(num, kind, p, dens, wDp, hDp, 1f, false);
+    }
+
+    /** MẪU A "Khối dày nổi" – dùng chung mọi widget.
+     *  Khối đùn sâu 2 tầng màu, mặt số chuyển màu + vệt sáng bóng phía trên, bóng đổ mềm.
+     *  kind: 0 thường, 1 đỏ (lễ/T7/CN), 2 vàng (mùng 1/rằm). scaleX < 1 cho chữ hẹp; alignRight canh phải. */
+    public static Bitmap draw3DA(String num, int kind, P p, float dens, int wDp, int hDp, float scaleX, boolean alignRight) {
         int W = Math.round(wDp * dens), H = Math.round(hDp * dens);
         Bitmap b = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
         Canvas cv = new Canvas(b);
-        float ext = 4 * dens, step = dens, pad = 5 * dens;   // pad: chừa chỗ cho bóng mờ, không bị cắt thành khung
         Paint pt = new Paint(Paint.ANTI_ALIAS_FLAG);
         pt.setTypeface(heavy());
+        pt.setTextScaleX(scaleX);
         pt.setLetterSpacing(-0.03f);
-        float ts = hDp * 0.9f * dens;
-        pt.setTextSize(ts);
-        float avail = W - ext - 2 * pad, tw = pt.measureText(num);
-        if (tw > avail) { ts = ts * avail / tw; pt.setTextSize(ts); tw = pt.measureText(num); }
+        float edge = dens;
+        float ts = H;
         Rect bd = new Rect();
+        float tw = 0, u = 0;
+        for (int it = 0; it < 4; it++) {                     // co cỡ chữ cho vừa khung (gồm khối đùn + bóng)
+            pt.setTextSize(ts);
+            pt.getTextBounds(num, 0, num.length(), bd);
+            tw = pt.measureText(num);
+            u = ts / 84f;
+            float needW = tw + 22.3f * u + 2 * edge, needH = bd.height() + 25f * u + 2 * edge;
+            float r = Math.min(W / needW, H / needH);
+            ts *= r;
+        }
+        pt.setTextSize(ts);
         pt.getTextBounds(num, 0, num.length(), bd);
-        float availH = H - ext - 2 * pad;
-        if (bd.height() > availH) { ts = ts * availH / bd.height(); pt.setTextSize(ts); tw = pt.measureText(num); pt.getTextBounds(num, 0, num.length(), bd); }
-        float x = (W - ext - tw) / 2f, yb = (H - ext - bd.height()) / 2f - bd.top;
-        int ex = red ? p.exRed : gold ? p.exGold : p.ex, glow = red ? p.glowRed : gold ? p.glowGold : p.glow;
-        int fTop = red ? p.faceRedTop : gold ? p.faceGoldTop : p.faceTop, fBot = red ? p.faceRedBot : gold ? p.faceGoldBot : p.faceBot;
+        tw = pt.measureText(num);
+        u = ts / 84f;
+        float exX = 0.7f * u, exY = u;                       // mỗi bước đùn
+        float total = bd.height() + 25f * u;
+        float yb = (H - total) / 2f + 2f * u - bd.top;
+        float x = alignRight ? W - edge - 18.3f * u - tw : (W - tw - 22.3f * u) / 2f + 4f * u;
 
-        // bóng mềm
-        pt.setColor(ex);
-        pt.setShadowLayer(3 * dens, 1.5f * dens, 2 * dens, 0x4D000000);
-        cv.drawText(num, x + ext, yb + ext, pt);
-        // quầng sáng
-        pt.setShadowLayer(4 * dens, 0, 0, glow);
-        cv.drawText(num, x + ext / 2, yb + ext / 2, pt);
+        boolean red = kind == 1, gold = kind == 2;
+        int f1, f2, ex, deep;
+        if (red) { f1 = 0xFFFFE9E5; f2 = 0xFFFF4D3D; ex = 0xFFB3261E; deep = 0xFF7A140F; }
+        else if (gold) { f1 = 0xFFFFF6D6; f2 = 0xFFFFB020; ex = 0xFFB36B00; deep = 0xFF7A4700; }
+        else if (p.darkText) { f1 = 0xFF6E95FF; f2 = 0xFF2F55D4; ex = 0xFF1E3A9E; deep = 0xFF13286E; }
+        else { f1 = 0xFFFFFFFF; f2 = 0xFFDCE6FF; ex = 0xFF3F6BE8; deep = 0xFF1E3A9E; }
+
+        // bóng đổ mềm của cả khối (từ lớp sâu nhất)
+        pt.setColor(deep);
+        pt.setShadowLayer(8f * u, 4f * u, 6f * u, 0x73000000);
+        cv.drawText(num, x + 9 * exX, yb + 9 * exY, pt);
         pt.clearShadowLayer();
-        // khối nổi
-        for (float i = ext; i >= step; i -= step) cv.drawText(num, x + i, yb + i, pt);
+        // khối đùn 2 tầng màu
+        for (int i = 9; i >= 1; i--) {
+            pt.setColor(i >= 7 ? deep : ex);
+            cv.drawText(num, x + i * exX, yb + i * exY, pt);
+        }
         // mặt số
-        float top = yb + bd.top, bot = yb + bd.bottom;
-        pt.setShader(new LinearGradient(0, top, 0, bot, fTop, fBot, Shader.TileMode.CLAMP));
+        float top = yb + bd.top, bot = yb + bd.bottom, hgt = bot - top;
+        pt.setShader(new LinearGradient(0, top + hgt * 0.2f, 0, bot, f1, f2, Shader.TileMode.CLAMP));
         cv.drawText(num, x, yb, pt);
-        // vệt sáng
-        pt.setShader(new LinearGradient(0, top, 0, top + (bot - top) * 0.4f, 0xD9FFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP));
+        // vệt sáng bóng phía trên
+        pt.setShader(new LinearGradient(0, top, 0, top + hgt * 0.35f, 0xE6FFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP));
         cv.drawText(num, x, yb, pt);
+        pt.setShader(null);
         return b;
     }
 
