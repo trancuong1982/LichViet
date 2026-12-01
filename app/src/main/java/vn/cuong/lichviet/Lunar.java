@@ -72,6 +72,36 @@ public final class Lunar {
         return i - 1;
     }
 
+    /** Ngày Julius → {ngày, tháng, năm} dương lịch. */
+    public static int[] jdToDate(int jd) {
+        int a, b, c;
+        if (jd > 2299160) { a = jd + 32044; b = INT((4 * a + 3) / 146097.0); c = a - INT((b * 146097) / 4.0); }
+        else { b = 0; c = jd + 32082; }
+        int d = INT((4 * c + 3) / 1461.0), e = c - INT((1461 * d) / 4.0), m = INT((5 * e + 2) / 153.0);
+        int day = e - INT((153 * m + 2) / 5.0) + 1, month = m + 3 - 12 * INT(m / 10.0), year = b * 100 + d - 4800 + INT(m / 10.0);
+        return new int[]{day, month, year};
+    }
+
+    /** Âm lịch → dương lịch {ngày, tháng, năm}; null nếu tháng nhuận không tồn tại.
+     *  Ngày 30 ở tháng thiếu được lùi về ngày cuối tháng (29). */
+    public static int[] toSolar(int lDay, int lMonth, int lYear, boolean leap) {
+        int a11, b11;
+        if (lMonth < 11) { a11 = getLunarMonth11(lYear - 1); b11 = getLunarMonth11(lYear); }
+        else { a11 = getLunarMonth11(lYear); b11 = getLunarMonth11(lYear + 1); }
+        int k = INT(0.5 + (a11 - 2415021.076998695) / 29.530588853);
+        int off = lMonth - 11;
+        if (off < 0) off += 12;
+        if (b11 - a11 > 365) {
+            int leapOff = getLeapMonthOffset(a11), leapMonth = leapOff - 2;
+            if (leapMonth < 0) leapMonth += 12;
+            if (leap && lMonth != leapMonth) return null;
+            else if (leap || off >= leapOff) off += 1;
+        } else if (leap) return null;
+        int monthStart = getNewMoonDay(k + off), next = getNewMoonDay(k + off + 1);
+        int day = Math.min(lDay, next - monthStart);          // tháng thiếu: 30 → 29
+        return jdToDate(monthStart + day - 1);
+    }
+
     public static Date fromSolar(int dd, int mm, int yy) {
         int dayNumber = jdFromDate(dd, mm, yy);
         int k = INT((dayNumber - 2415021.076998695) / 29.530588853);
@@ -206,15 +236,33 @@ public final class Lunar {
         String[] am = {"1/1", "Tết Nguyên đán", "2/1", "Tết Nguyên đán", "3/1", "Tết Nguyên đán", "15/1", "Tết Nguyên tiêu",
                 "3/3", "Tết Hàn thực", "10/3", "Giỗ Tổ Hùng Vương", "15/4", "Lễ Phật đản", "5/5", "Tết Đoan ngọ",
                 "7/7", "Thất tịch", "15/7", "Lễ Vu Lan", "15/8", "Tết Trung thu", "9/9", "Tết Trùng cửu",
-                "15/10", "Tết Hạ nguyên", "23/12", "Ông Táo chầu trời"};
+                "15/10", "Tết Hạ nguyên", "23/12", "Ông Công ông Táo"};
         for (int i = 0; i < dg.length; i += 2) LE_DUONG.put(dg[i], dg[i + 1]);
         for (int i = 0; i < am.length; i += 2) LE_AM.put(am[i], am[i + 1]);
+    }
+
+    /** Ngày nghỉ lễ chính thức theo Bộ luật Lao động (dương: 1/1, 30/4, 1/5, 2/9; âm: Tết 1–3/1, Giỗ Tổ 10/3) + Giao thừa. */
+    public static boolean nghiLe(int dd, int mm, Date L) {
+        String k = dd + "/" + mm;
+        if (k.equals("1/1") || k.equals("30/4") || k.equals("1/5") || k.equals("2/9")) return true;
+        if (L.leap) return false;
+        String a = L.day + "/" + L.month;
+        return a.equals("1/1") || a.equals("2/1") || a.equals("3/1") || a.equals("10/3") || giaoThua(dd, mm, L);
+    }
+
+    /** Ngày cuối năm âm (29 hoặc 30 tháng Chạp). */
+    public static boolean giaoThua(int dd, int mm, Date L) {
+        if (L.month != 12 || L.leap || L.day < 29) return false;
+        int[] n = jdToDate(L.jd + 1);
+        Date t = fromSolar(n[0], n[1], n[2]);
+        return t.day == 1 && t.month == 1;
     }
 
     /** Tên ngày lễ chính thức (dương hoặc âm), không tính mùng 1/rằm. */
     public static String ngayLe(int dd, int mm, Date L) {
         String s = LE_DUONG.get(dd + "/" + mm);
         if (s != null) return s;
+        if (giaoThua(dd, mm, L)) return "Giao thừa";
         return L.leap ? null : LE_AM.get(L.day + "/" + L.month);
     }
 

@@ -49,6 +49,7 @@
       <div class="cg" id="calGrid"></div>
     </div>
     <div class="selday" id="selDay"></div>
+    <div class="card"><div class="evhead"><div class="sec" id="dayEvTitle">SỰ KIỆN</div><button class="small" id="btnAddEv">＋ Thêm sự kiện</button></div><div id="dayEv"></div></div>
     <div class="card" id="selAge"></div>
     <div class="card"><div class="sec">SẮP TỚI</div><div id="events"></div></div>
     <button class="link" id="btnToday" style="text-align:center">Về hôm nay</button>
@@ -92,7 +93,7 @@
       <div class="muted" style="margin-top:10px">Hoặc giữ lâu màn hình chính → Tiện ích (Widget) → Lịch Việt.</div>
     </div>
     <div class="card"><div class="sec">WIDGET ĐANG DÙNG</div><div id="myWidgets"></div></div>
-    <div class="note">Giao diện sáng/tối tự theo cài đặt của máy.<br>Lịch Việt 2.25 · Âm lịch theo thuật toán thiên văn, múi giờ GMT+7<br><b>Tác giả: Tom Tom</b></div>
+    <div class="note">Giao diện sáng/tối tự theo cài đặt của máy.<br>Lịch Việt 2.26 · Âm lịch theo thuật toán thiên văn, múi giờ GMT+7<br><b>Tác giả: Tom Tom</b></div>
   </section>
 </main>
 
@@ -105,6 +106,42 @@
     <div class="card" id="ageWhy"></div>
     <div class="card"><div class="sec" id="ageUpTitle">14 NGÀY TỚI</div><div id="ageUp"></div></div>
     <div class="note">Theo lịch vạn niên truyền thống: ngày hoàng đạo – hắc đạo, 12 trực, xung – hợp tuổi.<br>Mang tính tham khảo văn hóa dân gian.</div>
+  </main>
+</div>
+
+
+<div class="screen" id="scrEv">
+  <main style="display:flex;flex-direction:column;gap:12px">
+    <div class="sh"><button id="evBack" aria-label="Quay lại">‹</button><b id="evTitleBar">Thêm sự kiện</b></div>
+    <div class="card form">
+      <label class="field">Tiêu đề<input id="evName" type="text" maxlength="120" placeholder="Ví dụ: Giỗ ông nội, Họp HQ…"></label>
+      <label class="field">Ghi chú<textarea id="evNote" rows="2" placeholder="Không bắt buộc"></textarea></label>
+    </div>
+    <div class="card form">
+      <div class="sec">NGÀY</div>
+      <div class="seg" id="evDType"><button data-v="s" class="on">Dương lịch</button><button data-v="l">Âm lịch</button></div>
+      <div id="evSolarBox"><input id="evDate" type="date"></div>
+      <div id="evLunarBox" style="display:none">
+        <div class="row3"><select id="evLd"></select><select id="evLm"></select><input id="evLy" type="number" min="1900" max="2100"></div>
+        <label class="chk"><input type="checkbox" id="evLeap"> Tháng nhuận</label>
+      </div>
+      <div class="muted" id="evConv"></div>
+    </div>
+    <div class="card form">
+      <div class="sec">THỜI GIAN</div>
+      <label class="chk"><input type="checkbox" id="evAllDay" checked> Cả ngày</label>
+      <div class="row2" id="evTimes" style="display:none"><label class="field">Bắt đầu<input id="evStart" type="time" value="08:00"></label><label class="field">Kết thúc<input id="evEnd" type="time" value="09:00"></label></div>
+      <label class="field">Lặp lại<select id="evRepeat">
+        <option value="none">Không lặp</option><option value="weekly">Hằng tuần</option><option value="monthly">Hằng tháng (dương)</option>
+        <option value="yearly">Hằng năm (dương lịch)</option><option value="lunar">Hằng năm (âm lịch) – giỗ, sinh nhật âm</option></select></label>
+      <label class="field">Nhắc trước<select id="evRemind"></select></label>
+    </div>
+    <div class="card form">
+      <label class="field">Lưu vào lịch<select id="evCal"></select></label>
+      <div class="muted">Sự kiện lưu vào lịch của máy → tự đồng bộ Google, hiện ở mọi ứng dụng lịch & widget.</div>
+    </div>
+    <button class="primary" id="evSave">Lưu sự kiện</button>
+    <button class="link danger" id="evDel" style="display:none">Xoá sự kiện</button>
   </main>
 </div>
 

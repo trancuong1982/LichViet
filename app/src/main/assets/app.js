@@ -3,7 +3,7 @@
   var NB = window.AndroidBridge || null;
   var THU = ["Chủ nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
   var THU_N = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
-  var THANG_AM = ["", "Giêng", "Hai", "Ba", "Tư", "Năm", "Sáu", "Bảy", "Tám", "Chín", "Mười", "Một", "Chạp"];
+  var THANG_AM = ["", "Giêng", "Hai", "Ba", "Tư", "Năm", "Sáu", "Bảy", "Tám", "Chín", "Mười", "Mười một", "Chạp"];
   var pad = function (n) { return (n < 10 ? "0" : "") + n; };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
 
@@ -24,13 +24,17 @@
     "1/1": "Tết Nguyên đán", "2/1": "Tết Nguyên đán", "3/1": "Tết Nguyên đán", "15/1": "Tết Nguyên tiêu",
     "3/3": "Tết Hàn thực", "10/3": "Giỗ Tổ Hùng Vương", "15/4": "Lễ Phật đản", "5/5": "Tết Đoan ngọ",
     "7/7": "Thất tịch", "15/7": "Lễ Vu Lan", "15/8": "Tết Trung thu", "9/9": "Tết Trùng cửu",
-    "15/10": "Tết Hạ nguyên", "23/12": "Ông Táo chầu trời"
+    "15/10": "Tết Hạ nguyên", "23/12": "Ông Công ông Táo"
   };
   function holidays(d, m, y, L) {
     L = L || Lunar.solar2Lunar(d, m, y);
     var h = [];
     if (LE_DUONG[d + "/" + m]) h.push(LE_DUONG[d + "/" + m]);
     if (!L.leap && LE_AM[L.day + "/" + L.month]) h.push(LE_AM[L.day + "/" + L.month] + " (ÂL)");
+    if (L.month === 12 && !L.leap && L.day >= 29) {           // Giao thừa: ngày cuối năm âm
+      var n = new Date(y, m - 1, d + 1), Ln = Lunar.solar2Lunar(n.getDate(), n.getMonth() + 1, n.getFullYear());
+      if (Ln.day === 1 && Ln.month === 1) h.push("Giao thừa");
+    }
     return h;
   }
   function amText(L) { return L.day + "/" + L.month + (L.leap ? " nhuận" : ""); }
@@ -130,6 +134,7 @@
       amText(L) + " " + Lunar.canChiYear(L.year) + "</b><br>Ngày " + Lunar.canChiDay(L.jd) + " · Tiết " + Lunar.tietKhi(L.jd) +
       "<br>Hoàng đạo: " + Lunar.gioHoangDao(L.jd).map(function (g) { return g.split(" ")[0]; }).join(", ") +
       (hol.length ? '<br><b class="hol">' + esc(hol.join(", ")) + "</b>" : "") + "</div>";
+    renderDayEvents();
     var t = tuoiInfo();
     if (!t) { $("selAge").style.display = "none"; return; }
     var r = Lunar.danhGia(d, m, y, t.chi);
@@ -208,7 +213,137 @@
   }
   function closeAge() { $("scrAge").classList.remove("show"); }
   $("ageBack").onclick = function () { history.back(); };
-  window.addEventListener("popstate", closeAge);
+  window.addEventListener("popstate", function () { closeAge(); $("scrEv").classList.remove("show"); });
+
+
+  /* ---------- Sự kiện trong ngày + Thêm / sửa sự kiện (ghi vào lịch máy) ---------- */
+  var THU_F = ["Chủ nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
+  function canWrite() { try { return NB && NB.canWriteCalendar(); } catch (e) { return false; } }
+  function renderDayEvents() {
+    if (!selD) return;
+    var d = selD[0], m = selD[1], y = selD[2], L = Lunar.solar2Lunar(d, m, y), rows = [];
+    $("dayEvTitle").textContent = "SỰ KIỆN " + pad(d) + "/" + pad(m);
+    holidays(d, m, y, L).forEach(function (h) {
+      var off = OFF_DAYS(d, m, L);
+      rows.push('<div class="evi"><i style="background:var(--red)"></i><div class="t"><b style="color:var(--red)">' + esc(h.replace(" (ÂL)", "")) + (off ? '<span class="tag off">Nghỉ</span>' : "") + "</b><span>Ngày lễ Việt Nam</span></div></div>");
+    });
+    if (!holidays(d, m, y, L).length && (L.day === 1 || L.day === 15))
+      rows.push('<div class="evi"><i style="background:var(--orange)"></i><div class="t"><b style="color:var(--orange)">' + (L.day === 1 ? "Mùng 1" : "Rằm") + " tháng " + L.month + ' ÂL</b><span>Âm lịch</span></div></div>');
+    var dev = []; try { dev = NB && NB.dayEvents ? JSON.parse(NB.dayEvents(y, m, d)) : []; } catch (e) {}
+    dayCache = dev;
+    dev.forEach(function (e, i) {
+      var rep = { weekly: " · hằng tuần", monthly: " · hằng tháng", yearly: " · hằng năm", lunar: " · hằng năm (âm)" }[e.repeat] || "";
+      rows.push('<div class="evi"><i style="background:' + (e.holiday ? "var(--red)" : e.color) + '"></i><div class="t"><b>' + esc(e.title) + "</b><span>" +
+        (e.allDay ? "Cả ngày" : e.time + (e.end ? " – " + e.end : "")) + rep + " · " + esc(e.calName) + "</span></div>" +
+        (e.editable && !e.holiday ? '<button data-i="' + i + '">Sửa</button>' : "") + "</div>");
+    });
+    $("dayEv").innerHTML = rows.join("") || '<div class="muted">Chưa có sự kiện. Chạm “＋ Thêm sự kiện” hoặc giữ lâu một ngày trên lịch.</div>';
+    $("dayEv").querySelectorAll("button[data-i]").forEach(function (b) { b.onclick = function () { openEvForm(dayCache[parseInt(b.getAttribute("data-i"), 10)]); }; });
+  }
+  var dayCache = [];
+  function OFF_DAYS(d, m, L) {
+    var k = d + "/" + m, a = L.day + "/" + L.month;
+    var gt = false;
+    if (L.month === 12 && !L.leap && L.day >= 29) { var n = new Date(selD[2], m - 1, d + 1), Ln = Lunar.solar2Lunar(n.getDate(), n.getMonth() + 1, n.getFullYear()); gt = Ln.day === 1 && Ln.month === 1; }
+    return gt || k === "1/1" || k === "30/4" || k === "1/5" || k === "2/9" || (!L.leap && (a === "1/1" || a === "2/1" || a === "3/1" || a === "10/3"));
+  }
+  var ev = { edit: null, dtype: "s", date: null };
+  function fillSel(id, from, to, label) { var h = ""; for (var i = from; i <= to; i++) h += '<option value="' + i + '">' + (label ? label(i) : i) + "</option>"; $(id).innerHTML = h; }
+  fillSel("evLd", 1, 30, function (i) { return "Ngày " + i; });
+  fillSel("evLm", 1, 12, function (i) { return "Tháng " + (i === 1 ? "Giêng" : i === 12 ? "Chạp" : i); });
+  function remindOpts() {
+    var o = $("evAllDay").checked ? [[-1, "Không nhắc"], [0, "0h đầu ngày"], [240, "20h tối hôm trước"], [1440, "Trước 1 ngày"]]
+      : [[-1, "Không nhắc"], [0, "Đúng giờ"], [15, "Trước 15 phút"], [30, "Trước 30 phút"], [60, "Trước 1 giờ"], [1440, "Trước 1 ngày"]];
+    var cur = $("evRemind").value;
+    $("evRemind").innerHTML = o.map(function (x) { return '<option value="' + x[0] + '">' + x[1] + "</option>"; }).join("");
+    if (o.some(function (x) { return String(x[0]) === cur; })) $("evRemind").value = cur; else $("evRemind").value = $("evAllDay").checked ? "240" : "15";
+  }
+  function setDType(t) {
+    ev.dtype = t;
+    $("evDType").querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-v") === t); });
+    $("evSolarBox").style.display = t === "s" ? "" : "none";
+    $("evLunarBox").style.display = t === "l" ? "" : "none";
+    if (t === "l" && $("evDate").value) {          // đổi dương → âm cho đúng ngày đang chọn
+      var p = $("evDate").value.split("-").map(Number), L = Lunar.solar2Lunar(p[2], p[1], p[0]);
+      $("evLd").value = L.day; $("evLm").value = L.month; $("evLy").value = L.year; $("evLeap").checked = !!L.leap;
+    }
+    conv();
+  }
+  function solarOf() {
+    if (ev.dtype === "s") { if (!$("evDate").value) return null; var p = $("evDate").value.split("-").map(Number); return [p[0], p[1], p[2]]; }
+    var r = ""; try { r = NB ? NB.lunarToSolar(+$("evLd").value, +$("evLm").value, +$("evLy").value, $("evLeap").checked) : ""; } catch (e) {}
+    if (!r) return null; var q = r.split("-").map(Number); return q;
+  }
+  function conv() {
+    var s = solarOf();
+    if (!s) { $("evConv").textContent = ev.dtype === "l" ? "Năm này không có tháng nhuận đó." : ""; return; }
+    var dt = new Date(s[0], s[1] - 1, s[2]), L = Lunar.solar2Lunar(s[2], s[1], s[0]);
+    $("evConv").innerHTML = ev.dtype === "l" ? "→ Dương lịch: <b>" + THU_F[dt.getDay()] + ", " + pad(s[2]) + "/" + pad(s[1]) + "/" + s[0] + "</b>"
+      : "→ Âm lịch: <b>" + L.day + "/" + L.month + (L.leap ? " nhuận" : "") + " · " + Lunar.canChiYear(L.year) + "</b> · " + THU_F[dt.getDay()];
+  }
+  function loadCals(sel) {
+    var cals = []; try { cals = JSON.parse(NB.listCalendars()); } catch (e) {}
+    var w = cals.filter(function (c) { return c.writable && !c.lunar && !c.holiday; });
+    $("evCal").innerHTML = w.map(function (c) { return '<option value="' + c.id + '">' + esc(c.name) + (c.account && c.account !== c.name ? " · " + esc(c.account) : "") + "</option>"; }).join("");
+    var pick = sel != null ? sel : (w.filter(function (c) { return c.primary; })[0] || w[0] || {}).id;
+    if (pick != null) $("evCal").value = pick;
+    return w.length;
+  }
+  function openEvForm(e) {
+    if (!NB) { toast("Chỉ dùng được trong ứng dụng trên điện thoại"); return; }
+    if (!canWrite()) { NB.requestCalendar(); toast("Cho phép Lịch Việt đọc & ghi lịch để thêm sự kiện"); return; }
+    ev.edit = e || null;
+    var d = selD || [new Date().getDate(), new Date().getMonth() + 1, new Date().getFullYear()];
+    $("evTitleBar").textContent = e ? "Sửa sự kiện" : "Thêm sự kiện";
+    $("evName").value = e ? e.title : ""; $("evNote").value = e ? e.note || "" : "";
+    $("evDate").value = d[2] + "-" + pad(d[1]) + "-" + pad(d[0]);
+    $("evAllDay").checked = e ? e.allDay : true;
+    $("evStart").value = e && e.time ? e.time : "08:00"; $("evEnd").value = e && e.end ? e.end : "09:00";
+    $("evTimes").style.display = $("evAllDay").checked ? "none" : "";
+    $("evRepeat").value = e ? e.repeat : "none";
+    $("evRemind").value = ""; remindOpts();
+    if (!loadCals(e ? e.cal : null)) { toast("Không tìm thấy lịch có thể ghi trên máy"); return; }
+    setDType(e && e.repeat === "lunar" ? "l" : "s");
+    $("evDel").style.display = e ? "" : "none"; $("evDel").textContent = "Xoá sự kiện"; $("evDel").dataset.arm = "";
+    $("scrEv").classList.add("show"); $("scrEv").scrollTop = 0;
+    history.pushState({ ev: 1 }, "");
+    if (!e) setTimeout(function () { $("evName").focus(); }, 250);
+  }
+  $("evDType").querySelectorAll("button").forEach(function (b) { b.onclick = function () { setDType(b.getAttribute("data-v")); }; });
+  ["evDate", "evLd", "evLm", "evLy", "evLeap"].forEach(function (id) { $(id).addEventListener("change", conv); $(id).addEventListener("input", conv); });
+  $("evAllDay").onchange = function () { $("evTimes").style.display = this.checked ? "none" : ""; remindOpts(); };
+  $("evBack").onclick = function () { history.back(); };
+  $("btnAddEv").onclick = function () { openEvForm(null); };
+  $("evSave").onclick = function () {
+    var title = $("evName").value.trim();
+    if (!title) { toast("Nhập tiêu đề sự kiện"); $("evName").focus(); return; }
+    var s = solarOf(); if (!s) { toast("Ngày âm lịch không hợp lệ"); return; }
+    var rep = $("evRepeat").value, j = { title: title, note: $("evNote").value.trim(), y: s[0], m: s[1], d: s[2], allDay: $("evAllDay").checked,
+      start: $("evStart").value, end: $("evEnd").value, repeat: rep, remind: parseInt($("evRemind").value, 10), cal: parseInt($("evCal").value, 10) };
+    if (!j.allDay && j.end && j.end <= j.start) { toast("Giờ kết thúc phải sau giờ bắt đầu"); return; }
+    if (rep === "lunar") { var L = Lunar.solar2Lunar(s[2], s[1], s[0]); j.lunar = ev.dtype === "l" ? { d: +$("evLd").value, m: +$("evLm").value, leap: false } : { d: L.day, m: L.month, leap: false }; }
+    var r = {}; try { r = JSON.parse(NB.saveEvent(JSON.stringify(j), ev.edit ? String(ev.edit.id) : "")); } catch (e) { r = { ok: false, err: "Lỗi" }; }
+    if (!r.ok) { toast(r.err || "Không lưu được"); return; }
+    toast(rep === "lunar" ? "Đã lưu – tạo sẵn " + r.count + " năm theo âm lịch" : "Đã lưu vào lịch");
+    selD = [s[2], s[1], s[0]]; viewY = s[0]; viewM = s[1];
+    history.back(); setTimeout(renderCal, 50);
+  };
+  $("evDel").onclick = function () {
+    if (!ev.edit) return;
+    if (!this.dataset.arm) { this.dataset.arm = "1"; this.textContent = ev.edit.repeat === "lunar" ? "Chạm lần nữa để xoá (cả các năm)" : "Chạm lần nữa để xoá"; return; }
+    var ok = false; try { ok = NB.deleteEvent(String(ev.edit.id)); } catch (e) {}
+    toast(ok ? "Đã xoá sự kiện" : "Không xoá được");
+    history.back(); setTimeout(renderCal, 50);
+  };
+  // Giữ lâu 1 ngày trên lịch → thêm sự kiện ngày đó
+  (function () {
+    var timer = null;
+    $("calGrid").addEventListener("touchstart", function (e) {
+      var c = e.target.closest(".cell"); if (!c) return;
+      timer = setTimeout(function () { var p = c.getAttribute("data-d").split("/").map(Number); selD = p; renderCal(); openEvForm(null); }, 550);
+    }, { passive: true });
+    ["touchend", "touchmove", "touchcancel"].forEach(function (t) { $("calGrid").addEventListener(t, function () { clearTimeout(timer); }, { passive: true }); });
+  })();
 
   /* ---------- Tab ---------- */
   function openTab(id) {
@@ -330,10 +465,23 @@
     $("locPerm").innerHTML = hasBg ? '<div class="muted">Widget tự cập nhật đúng phường/xã nơi bạn đang ở, kể cả khi không mở app.</div>'
       : '<div class="muted" style="margin-bottom:10px">Để widget tự đổi theo nơi bạn đang ở khi không mở app, chọn <b>“Luôn cho phép”</b> vị trí cho Lịch Việt.</div><button class="small" id="btnBg">Cho phép vị trí mọi lúc</button>';
     if (!hasBg && $("btnBg")) $("btnBg").onclick = function () { NB.requestBgLocation(); };
-    var hasCal = false; try { hasCal = NB ? NB.hasCalendar() : false; } catch (e) {}
-    $("calPerm").innerHTML = hasCal ? '<div class="muted">Đã kết nối – sự kiện và ngày lễ từ lịch của máy hiện trên app và widget.</div>'
-      : '<div class="muted" style="margin-bottom:10px">Cho phép đọc lịch của máy để hiện lịch hẹn và ngày lễ chính thức (bật lịch “Ngày lễ ở Việt Nam” trong Google Calendar).</div><button class="small" id="btnCal">Cho phép đọc lịch</button>';
-    if (!hasCal && $("btnCal")) $("btnCal").onclick = function () { if (NB) NB.requestCalendar(); };
+    var hasCal = false; try { hasCal = NB ? NB.hasCalendar() && canWrite() : false; } catch (e) {}
+    if (!hasCal) {
+      $("calPerm").innerHTML = '<div class="muted" style="margin-bottom:10px">Cho phép Lịch Việt <b>đọc & ghi lịch</b> của máy để hiện lịch hẹn, thêm sự kiện (đồng bộ Google) và ghi ngày lễ Việt Nam.</div><button class="small" id="btnCal">Cho phép đọc & ghi lịch</button>';
+      $("btnCal").onclick = function () { if (NB) NB.requestCalendar(); };
+    } else {
+      var cals = []; try { cals = JSON.parse(NB.listCalendars()); } catch (e) {}
+      var hs = false; try { hs = NB.getHolidaySync(); } catch (e) {}
+      $("calPerm").innerHTML = '<label class="chk" style="margin-bottom:4px"><input type="checkbox" id="holSync"' + (hs ? " checked" : "") + '> <span><b>Ghi ngày lễ Việt Nam vào lịch máy</b><br><small class="muted">Tạo lịch “Lịch Việt – Ngày lễ” (năm nay & năm sau) – xem được ở mọi ứng dụng lịch</small></span></label>' +
+        '<div class="sec" style="margin-top:12px">LỊCH HIỂN THỊ TRÊN APP & WIDGET</div>' +
+        cals.map(function (c) {
+          var note = c.own ? "Ngày lễ do app ghi – app đã hiển thị sẵn" : c.lunar ? "Lịch âm – tự ẩn để tránh trùng (app đã tính âm lịch)" : c.holiday ? "Ngày lễ (chỉ lấy thêm ngày nghỉ bù)" : esc(c.account);
+          var dis = c.own || c.lunar;
+          return '<label class="calrow"><i style="background:' + c.color + '"></i><span class="n">' + esc(c.name) + "<small>" + note + '</small></span><input type="checkbox" data-id="' + c.id + '"' + (c.shown ? " checked" : "") + (dis ? " disabled" : "") + "></label>";
+        }).join("");
+      $("holSync").onchange = function () { NB.setHolidaySync(this.checked); toast(this.checked ? "Đang ghi ngày lễ vào lịch máy…" : "Đã gỡ lịch ngày lễ khỏi máy"); };
+      $("calPerm").querySelectorAll("input[data-id]").forEach(function (x) { x.onchange = function () { NB.setCalendarShown(x.getAttribute("data-id"), x.checked); renderCal(); }; });
+    }
     var cm = currentModel();
     $("models").innerHTML = WX.MODELS.map(function (m) {
       return '<label class="opt"><input type="radio" name="model" value="' + m.id + '"' + (m.id === cm ? " checked" : "") + "><span><b>" + m.name + "</b><small>" + m.note + "</small></span></label>";

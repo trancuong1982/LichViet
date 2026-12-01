@@ -43,6 +43,9 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Bridge(), "AndroidBridge");
         setContentView(web);
         web.loadUrl("file:///android_asset/index.html");
+        // Làm mới lịch "Lịch Việt – Ngày lễ" trên máy khi sang năm mới (chạy nền, chỉ khi đã có quyền)
+        if (CalendarWriter.canWrite(this) && CalendarWriter.holidaySyncOn(this))
+            new Thread(() -> CalendarWriter.syncHolidays(this, true)).start();
     }
 
     private class Bridge {
@@ -70,7 +73,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void requestCalendar() {
-            main.post(() -> requestPermissions(new String[]{Manifest.permission.READ_CALENDAR}, REQ_CAL));
+            main.post(() -> requestPermissions(new String[]{Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR}, REQ_CAL));
         }
 
         /** Sự kiện lịch máy + ngày lễ VN + mùng 1/rằm trong {@code days} ngày tới. */
@@ -86,6 +89,57 @@ public class MainActivity extends Activity {
                 }
             } catch (Exception ignored) {}
             return a.toString();
+        }
+
+        /* ---------- Sự kiện & lịch ---------- */
+        @JavascriptInterface
+        public boolean canWriteCalendar() { return CalendarWriter.canWrite(MainActivity.this); }
+
+        @JavascriptInterface
+        public String listCalendars() { return CalendarWriter.listCalendars(MainActivity.this).toString(); }
+
+        @JavascriptInterface
+        public void setCalendarShown(String id, boolean shown) {
+            try { CalendarWriter.setHidden(MainActivity.this, Long.parseLong(id), !shown); } catch (Exception ignored) {}
+            main.post(() -> WidgetRenderer.updateAll(MainActivity.this));
+        }
+
+        @JavascriptInterface
+        public String dayEvents(int y, int m, int d) { return CalendarWriter.dayEvents(MainActivity.this, y, m, d).toString(); }
+
+        @JavascriptInterface
+        public String saveEvent(String json, String editId) {
+            try {
+                JSONObject j = new JSONObject(json);
+                JSONObject r = editId == null || editId.isEmpty() ? CalendarWriter.save(MainActivity.this, j)
+                        : CalendarWriter.update(MainActivity.this, Long.parseLong(editId), j);
+                return r.toString();
+            } catch (Exception e) { return "{\"ok\":false,\"err\":\"" + String.valueOf(e.getMessage()).replace("\"", "'") + "\"}"; }
+        }
+
+        @JavascriptInterface
+        public boolean deleteEvent(String id) {
+            try { return CalendarWriter.delete(MainActivity.this, Long.parseLong(id)); } catch (Exception e) { return false; }
+        }
+
+        @JavascriptInterface
+        public String lunarToSolar(int d, int m, int y, boolean leap) { return CalendarWriter.lunarToSolar(d, m, y, leap); }
+
+        @JavascriptInterface
+        public String solarToLunar(int d, int m, int y) {
+            Lunar.Date L = Lunar.fromSolar(d, m, y);
+            return L.day + "-" + L.month + "-" + L.year + "-" + (L.leap ? 1 : 0);
+        }
+
+        @JavascriptInterface
+        public boolean getHolidaySync() { return CalendarWriter.holidaySyncOn(MainActivity.this); }
+
+        @JavascriptInterface
+        public void setHolidaySync(boolean on) {
+            new Thread(() -> {
+                CalendarWriter.syncHolidays(MainActivity.this, on);
+                main.post(() -> { WidgetRenderer.updateAll(MainActivity.this); web.evaluateJavascript("window.onCalendarChanged&&onCalendarChanged()", null); });
+            }).start();
         }
 
         @JavascriptInterface
@@ -207,7 +261,7 @@ public class MainActivity extends Activity {
     private void maybeAskCalendar() {
         if (CalendarEvents.hasPermission(this) || Weather.prefs(this).getBoolean("askedCal", false)) return;
         Weather.prefs(this).edit().putBoolean("askedCal", true).apply();
-        main.postDelayed(() -> requestPermissions(new String[]{Manifest.permission.READ_CALENDAR}, REQ_CAL), 600);
+        main.postDelayed(() -> requestPermissions(new String[]{Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR}, REQ_CAL), 600);
     }
 
     @Override
@@ -220,6 +274,8 @@ public class MainActivity extends Activity {
         } else if (requestCode == REQ_BG) {
             web.evaluateJavascript("window.onCalendarChanged && window.onCalendarChanged()", null);
         } else if (requestCode == REQ_CAL) {
+            if (CalendarWriter.canWrite(this) && CalendarWriter.holidaySyncOn(this))
+                new Thread(() -> { CalendarWriter.syncHolidays(this, true); main.post(() -> WidgetRenderer.updateAll(this)); }).start();
             WidgetRenderer.updateAll(this);
             web.evaluateJavascript("window.onCalendarChanged && window.onCalendarChanged()", null);
         }

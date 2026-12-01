@@ -10,8 +10,8 @@ android {
         applicationId "vn.cuong.lichviet"
         minSdk 26
         targetSdk 34
-        versionCode 28
-        versionName "2.25"
+        versionCode 29
+        versionName "2.26"
     }
 
     // Khóa ký cố định để các bản cập nhật cài đè lên nhau được (không phải gỡ app)
