@@ -205,6 +205,9 @@ public final class MapW {
         int kind = WidgetRenderer.dayKind(d, mo, wd, L);
         int kc = kind == 1 ? p.red : kind == 2 ? p.gold : p.fg;
         v.setImageViewBitmap(R.id.big3d, Summary.draw3D(String.valueOf(d), kind, p, dens, 74, 62));
+        int dr = Deco.res(d, mo, L);                                   // sticker ngày lễ bên phải khối Thứ
+        if (dr != 0) { v.setImageViewResource(R.id.deco, dr); v.setViewVisibility(R.id.deco, android.view.View.VISIBLE); }
+        else v.setViewVisibility(R.id.deco, android.view.View.GONE);
         v.setTextViewText(R.id.d_weekday, WidgetRenderer.THU[wd]);
         v.setTextColor(R.id.d_weekday, kc);
         v.setTextViewText(R.id.d_month, "W" + Lunar.isoWeek(d, mo, y) + " · T" + mo + "/" + y);

@@ -230,9 +230,9 @@ public final class Lunar {
     static {
         String[] dg = {"1/1", "Tết Dương lịch", "9/1", "Ngày HS-SV VN", "3/2", "Thành lập Đảng", "14/2", "Lễ Tình nhân", "27/2", "Thầy thuốc VN",
                 "8/3", "Quốc tế Phụ nữ", "26/3", "Thành lập Đoàn", "30/4", "Giải phóng miền Nam", "1/5", "Quốc tế Lao động",
-                "19/5", "Sinh nhật Bác Hồ", "1/6", "Quốc tế Thiếu nhi", "28/6", "Gia đình VN", "27/7", "Thương binh Liệt sĩ",
+                "19/5", "Sinh nhật Bác Hồ", "1/6", "Quốc tế Thiếu nhi", "21/6", "Báo chí Cách mạng VN", "28/6", "Gia đình VN", "27/7", "Thương binh Liệt sĩ",
                 "19/8", "Cách mạng tháng Tám", "2/9", "Quốc khánh", "13/10", "Doanh nhân VN", "20/10", "Phụ nữ VN",
-                "20/11", "Nhà giáo VN", "22/12", "Thành lập QĐND VN", "24/12", "Lễ Giáng sinh"};
+                "20/11", "Nhà giáo VN", "24/11", "Văn hóa VN", "22/12", "Thành lập QĐND VN", "25/12", "Lễ Giáng sinh"};
         String[] am = {"1/1", "Tết Nguyên đán", "2/1", "Tết Nguyên đán", "3/1", "Tết Nguyên đán", "15/1", "Tết Nguyên tiêu",
                 "3/3", "Tết Hàn thực", "10/3", "Giỗ Tổ Hùng Vương", "15/4", "Lễ Phật đản", "5/5", "Tết Đoan ngọ",
                 "7/7", "Thất tịch", "15/7", "Lễ Vu Lan", "15/8", "Tết Trung thu", "9/9", "Tết Trùng cửu",

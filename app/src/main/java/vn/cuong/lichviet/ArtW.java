@@ -231,7 +231,8 @@ public final class ArtW {
         v.setOnClickPendingIntent(R.id.quote_box, PendingIntent.getBroadcast(c, 4000 + id, nq, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
 
         // ----- Số ngày 3D + thứ, tháng, âm lịch -----
-        v.setImageViewBitmap(R.id.big3d, tall3D(String.valueOf(d), kind, p, dens, 150, 92));
+        v.setImageViewBitmap(R.id.big3d, Summary.draw3DA(String.valueOf(d), kind, p, dens, 150, 92, 0.82f, true,
+                Deco.bitmap(c, d, mo, L), Summary.DECO_TOP_LEFT, 0, 0, 0.5f));   // sticker ngày lễ góc trên trái số
         v.setTextViewText(R.id.d_weekday, WidgetRenderer.THU[wd]);
         v.setTextColor(R.id.d_weekday, kc);
         v.setTextViewText(R.id.d_month, "Tháng " + mo + " · " + y);

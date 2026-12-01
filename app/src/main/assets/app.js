@@ -16,9 +16,9 @@
   var LE_DUONG = {
     "1/1": "Tết Dương lịch", "9/1": "Ngày HS-SV Việt Nam", "3/2": "Thành lập Đảng CSVN", "14/2": "Lễ Tình nhân",
     "27/2": "Thầy thuốc Việt Nam", "8/3": "Quốc tế Phụ nữ", "26/3": "Thành lập Đoàn TNCS", "30/4": "Giải phóng miền Nam",
-    "1/5": "Quốc tế Lao động", "19/5": "Sinh nhật Bác Hồ", "1/6": "Quốc tế Thiếu nhi", "28/6": "Gia đình Việt Nam",
+    "1/5": "Quốc tế Lao động", "19/5": "Sinh nhật Bác Hồ", "1/6": "Quốc tế Thiếu nhi", "21/6": "Báo chí Cách mạng Việt Nam", "28/6": "Gia đình Việt Nam",
     "27/7": "Thương binh Liệt sĩ", "19/8": "Cách mạng tháng Tám", "2/9": "Quốc khánh", "13/10": "Doanh nhân Việt Nam",
-    "20/10": "Phụ nữ Việt Nam", "20/11": "Nhà giáo Việt Nam", "22/12": "Thành lập QĐND Việt Nam", "24/12": "Giáng sinh"
+    "20/10": "Phụ nữ Việt Nam", "20/11": "Nhà giáo Việt Nam", "24/11": "Văn hóa Việt Nam", "22/12": "Thành lập QĐND Việt Nam", "25/12": "Giáng sinh"
   };
   var LE_AM = {
     "1/1": "Tết Nguyên đán", "2/1": "Tết Nguyên đán", "3/1": "Tết Nguyên đán", "15/1": "Tết Nguyên tiêu",

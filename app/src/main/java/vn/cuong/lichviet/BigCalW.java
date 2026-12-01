@@ -112,7 +112,8 @@ public final class BigCalW {
 
         v.setTextViewText(R.id.greet, Summary.greeting(hour));
         v.setTextColor(R.id.greet, p.fg);
-        v.setImageViewBitmap(R.id.big3d, Summary.draw3D(String.valueOf(d), kind, p, dens, 56, 50));
+        v.setImageViewBitmap(R.id.big3d, Summary.draw3DA(String.valueOf(d), kind, p, dens, 66, 58, 1f, false,
+                Deco.bitmap(c, d, mo, L), Summary.DECO_TOP_LEFT, 10, 8, 0.62f));   // số 56×50 + lề cho sticker
         v.setTextViewText(R.id.d_weekday, WidgetRenderer.THU[wd]);
         v.setTextColor(R.id.d_weekday, kind == 1 ? p.red : kind == 2 ? p.gold : p.fg);
         v.setTextViewText(R.id.d_week, "W" + Lunar.isoWeek(d, mo, y));

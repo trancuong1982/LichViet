@@ -161,7 +161,8 @@ public final class Summary {
         // ----- Cột ngày 3D -----
         v.setTextViewText(R.id.d_month, "T" + mo + "/" + y);
         v.setTextColor(R.id.d_month, p.fg);
-        v.setImageViewBitmap(R.id.big3d, draw3D(String.valueOf(d), kind, p, dens, 112, 84));
+        Bitmap deco = Deco.bitmap(c, d, mo, L);
+        v.setImageViewBitmap(R.id.big3d, draw3DA(String.valueOf(d), kind, p, dens, 112, 96, 1f, false, deco, DECO_TOP_RIGHT, 0, 12, 0.62f));
         v.setTextViewText(R.id.d_weekday, WidgetRenderer.THU[wd]);
         v.setTextColor(R.id.d_weekday, kind == 1 ? p.red : kind == 2 ? p.gold : p.fg);
         v.setTextViewText(R.id.d_sub, "W" + Lunar.isoWeek(d, mo, y) + " · ÂL " + WidgetRenderer.lunarDM(L));
@@ -330,8 +331,21 @@ public final class Summary {
      *  Khối đùn sâu 2 tầng màu, mặt số chuyển màu + vệt sáng bóng phía trên, bóng đổ mềm.
      *  kind: 0 thường, 1 đỏ (lễ/T7/CN), 2 vàng (mùng 1/rằm). scaleX < 1 cho chữ hẹp; alignRight canh phải. */
     public static Bitmap draw3DA(String num, int kind, P p, float dens, int wDp, int hDp, float scaleX, boolean alignRight) {
-        int W = Math.round(wDp * dens), H = Math.round(hDp * dens);
-        Bitmap b = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
+        return draw3DA(num, kind, p, dens, wDp, hDp, scaleX, alignRight, null, 0, 0, 0, 0f);
+    }
+
+    /** Vị trí sticker ngày lễ so với số: góc trên trái / góc trên phải. */
+    public static final int DECO_TOP_LEFT = 1, DECO_TOP_RIGHT = 2;
+
+    /** Như trên, kèm sticker ngày lễ vẽ phía sau số.
+     *  padLDp/padTDp: chừa lề trái/trên (dp) cho sticker nhô ra – số được vẽ trong vùng còn lại (wDp-padL × hDp-padT).
+     *  decoH: chiều cao sticker so với chiều cao nét số. */
+    public static Bitmap draw3DA(String num, int kind, P p, float dens, int wDp, int hDp, float scaleX, boolean alignRight,
+                                 Bitmap deco, int decoMode, int padLDp, int padTDp, float decoH) {
+        int BW = Math.round(wDp * dens), BH = Math.round(hDp * dens);
+        int offX = Math.round(padLDp * dens), offY = Math.round(padTDp * dens);
+        int W = BW - offX, H = BH - offY;
+        Bitmap b = Bitmap.createBitmap(BW, BH, Bitmap.Config.ARGB_8888);
         Canvas cv = new Canvas(b);
         Paint pt = new Paint(Paint.ANTI_ALIAS_FLAG);
         pt.setTypeface(heavy());
@@ -358,6 +372,8 @@ public final class Summary {
         float total = bd.height() + 25f * u;
         float yb = (H - total) / 2f + 2f * u - bd.top;
         float x = alignRight ? W - edge - 18.3f * u - tw : (W - tw - 22.3f * u) / 2f + 4f * u;
+        x += offX; yb += offY;
+        if (deco != null && decoMode != 0) drawDeco(cv, deco, decoMode, x + bd.left, yb + bd.top, x + tw, bd.height(), decoH, BW, BH);
 
         boolean red = kind == 1, gold = kind == 2;
         int f1, f2, ex, deep;
@@ -385,6 +401,20 @@ public final class Summary {
         cv.drawText(num, x, yb, pt);
         pt.setShader(null);
         return b;
+    }
+
+    /** Vẽ sticker (nghiêng nhẹ) bám góc trên của nét số; nằm sau số, giữ trong khung ảnh. */
+    static void drawDeco(Canvas cv, Bitmap deco, int mode, float gl, float gt, float gr, float gh, float rel, int BW, int BH) {
+        float sh = gh * rel, sw = sh * deco.getWidth() / (float) deco.getHeight();
+        float left, top, rot;
+        if (mode == DECO_TOP_LEFT) { left = gl - 0.68f * sw; top = gt - 0.30f * sh; rot = -10f; }
+        else { left = gr - 0.45f * sw; top = gt - 0.55f * sh; rot = 8f; }
+        left = Math.max(0, Math.min(left, BW - sw)); top = Math.max(0, Math.min(top, BH - sh));
+        Paint bp = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+        cv.save();
+        cv.rotate(rot, left + sw / 2f, top + sh / 2f);
+        cv.drawBitmap(deco, null, new android.graphics.RectF(left, top, left + sw, top + sh), bp);
+        cv.restore();
     }
 
     /* ---------------- Ảnh: lịch tháng ---------------- */
