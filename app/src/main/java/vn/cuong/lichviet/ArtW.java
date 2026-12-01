@@ -40,7 +40,7 @@ public final class ArtW {
 
     /** Số ngày 3D cao, chữ hẹp (hiển thị 1, không 01). kind: 0 thường, 1 đỏ, 2 vàng. */
     static Bitmap tall3D(String num, int kind, Summary.P p, float dens, int wDp, int hDp) {
-        return Summary.draw3DA(num, kind, p, dens, wDp, hDp, 0.62f, true);   // Mẫu A, chữ hẹp, canh phải
+        return Summary.draw3DA(num, kind, p, dens, wDp, hDp, 0.82f, true);   // Mẫu A, kiểu 2 "Cao vừa" (hẹp nhẹ), canh phải
     }
 
 

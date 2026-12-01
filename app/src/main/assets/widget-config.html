@@ -353,7 +353,7 @@ input[type=range]{width:100%;accent-color:var(--tile)}
     var ex = kind === 1 ? "#B3261E" : kind === 2 ? "#B36B00" : light ? "#8C97B8" : "#3F6BE8", num = pad(d), st = [];
     for (var i = 1; i <= 6; i++) st.push((i * .6).toFixed(1) + "px " + (i * .9).toFixed(1) + "px 0 " + ex);
     var base = "position:absolute;right:0;top:-12px;font-size:108px;font-weight:900;line-height:108px;letter-spacing:-2px;transform:scaleX(.62);transform-origin:right top;white-space:nowrap";
-    var three = num3A(String(d), kind, light, 104, 100, 92, true, true);
+    var three = num3A(String(d), kind, light, 96, 110, 92, true, true);
     var evs = (EVENTS || builtinEvents()).filter(function (e) { return new Date(e.y, e.m - 1, e.d) >= new Date(y, m - 1, d); }).slice(0, 3).map(function (e) {
       var c = e.kind === 0 ? P.acc : e.kind === 1 ? P.red : P.gold, today = e.y === y && e.m === m && e.d === d;
       return '<div class="ell" style="font-size:10.5px;line-height:17px"><span style="color:' + c + '">●</span> <b>' + (today ? "Hôm nay" : pad(e.d) + "/" + pad(e.m)) + '</b><span style="color:' + P.fg2 + '">  ·  </span><span style="color:' + (e.kind === 0 ? P.fg : c) + ';font-weight:' + (e.kind === 0 ? 400 : 700) + '">' + e.title + "</span></div>"; }).join("");
@@ -422,7 +422,7 @@ input[type=range]{width:100%;accent-color:var(--tile)}
     var u = fs / 84, st = [];
     for (var i = 1; i <= 9; i++) st.push((i * .7 * u).toFixed(1) + "px " + (i * u).toFixed(1) + "px 0 " + (i >= 7 ? f[3] : f[2]));
     st.push((10 * u).toFixed(1) + "px " + (15 * u).toFixed(1) + "px " + (8 * u).toFixed(1) + "px rgba(0,0,0,.45)");
-    var base = "position:absolute;" + (right ? "right:" + (18 * u).toFixed(0) + "px;" : "left:0;right:" + (14 * u).toFixed(0) + "px;text-align:center;") + "top:0;font-size:" + fs + "px;font-weight:900;line-height:" + fs + "px;letter-spacing:-2px;white-space:nowrap" + (cond ? ";transform:scaleX(.62);transform-origin:right top" : "");
+    var base = "position:absolute;" + (right ? "right:" + (18 * u).toFixed(0) + "px;" : "left:0;right:" + (14 * u).toFixed(0) + "px;text-align:center;") + "top:0;font-size:" + fs + "px;font-weight:900;line-height:" + fs + "px;letter-spacing:-2px;white-space:nowrap" + (cond ? ";transform:scaleX(.82);transform-origin:right top" : "");
     return '<div style="position:relative;height:' + h + "px;width:" + w + 'px;flex:none"><div style="' + base + ";color:" + f[2] + ";text-shadow:" + st.join(",") + '">' + num + '</div><div style="' + base +
       ";background:linear-gradient(180deg," + f[0] + " 20%," + f[1] + ' 100%);-webkit-background-clip:text;background-clip:text;color:transparent">' + num + '</div><div style="' + base +
       ';background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,0) 35%);-webkit-background-clip:text;background-clip:text;color:transparent">' + num + "</div></div>";
