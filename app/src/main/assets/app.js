@@ -459,12 +459,76 @@
     setBirth(this.value); renderBirthInfo(); renderAgeCard(); renderSel();
     if (this.value) toast("Đã lưu ngày sinh");
   });
+
+  /* ---------- Vị trí: tự động (GPS – mặc định) hoặc chọn tay (máy không có GPS) ---------- */
+  function fmtTime(ts) { if (!ts) return "chưa có"; var d = new Date(ts); return pad(d.getHours()) + ":" + pad(d.getMinutes()) + " " + pad(d.getDate()) + "/" + pad(d.getMonth() + 1); }
+  function renderLoc() {
+    var L = { mode: "auto" }; try { L = NB && NB.getLocMode ? JSON.parse(NB.getLocMode()) : L; } catch (e) {}
+    var man = L.mode === "manual";
+    var h = '<label class="opt"><input type="radio" name="locm" value="auto"' + (man ? "" : " checked") + '><span><b>Tự động theo GPS</b><small>Mặc định – widget đổi theo nơi bạn đang đứng</small></span></label>' +
+      '<label class="opt"><input type="radio" name="locm" value="manual"' + (man ? " checked" : "") + '><span><b>Chọn tay</b><small>Dùng cho máy không có GPS (máy tính bảng Wi-Fi) hoặc muốn xem thời tiết một nơi cố định</small></span></label>';
+    if (man) {
+      h += '<div style="margin:6px 0 4px">Đang dùng: <b>' + esc(L.name || "chưa chọn") + '</b></div>' +
+        '<div style="display:flex;gap:8px"><input id="locQ" type="search" placeholder="Gõ tên phường, quận, tỉnh/thành…" style="flex:1;min-width:0"><button class="small" id="locGo">Tìm</button></div><div id="locRes"></div>';
+    } else {
+      var hasBg = true; try { hasBg = NB && NB.hasBgLocation ? NB.hasBgLocation() : true; } catch (e) {}
+      h += hasBg ? '<div class="muted" style="margin-top:6px">Widget tự cập nhật đúng phường/xã nơi bạn đang ở, kể cả khi không mở app.</div>'
+        : '<div class="muted" style="margin:6px 0 10px">Để widget tự đổi theo nơi bạn đang ở khi không mở app, chọn <b>“Luôn cho phép”</b> vị trí cho Lịch Việt.</div><button class="small" id="btnBg">Cho phép vị trí mọi lúc</button>';
+    }
+    if (NB) h += '<div class="muted" style="margin-top:10px;font-size:12px">Tình trạng: vị trí ' + (L.lat ? "có" + (L.acc > 0 && !man ? " (sai số ~" + Math.round(L.acc) + " m)" : "") + ", cập nhật " + fmtTime(man ? 0 : L.locTs).replace("chưa có", "—") : "<b>chưa có</b>") +
+      " · thời tiết tải lúc " + fmtTime(L.wTs) + (L.perm || man ? "" : " · <b>chưa cấp quyền vị trí</b>") + "</div>";
+    $("locPerm").innerHTML = h;
+    if ($("btnBg")) $("btnBg").onclick = function () { NB.requestBgLocation(); };
+    $("locPerm").querySelectorAll('input[name="locm"]').forEach(function (r) {
+      r.onchange = function () {
+        if (r.value === "auto") { if (NB) NB.setAutoLocation(); setSpin(true); toast("Đã chuyển về vị trí tự động theo GPS"); renderLoc(); }
+        else renderLocManualOnly();
+      };
+    });
+    if (man) bindLocSearch();
+  }
+  function renderLocManualOnly() {
+    // Chưa đổi chế độ cho tới khi chọn được một địa điểm
+    var L = {}; try { L = JSON.parse(NB.getLocMode()); } catch (e) {}
+    $("locPerm").querySelector('input[value="manual"]').checked = true;
+    var box = document.createElement("div");
+    box.innerHTML = '<div style="margin:6px 0 4px" class="muted">Tìm và chạm vào một địa điểm để dùng cho app &amp; widget.</div>' +
+      '<div style="display:flex;gap:8px"><input id="locQ" type="search" placeholder="Gõ tên phường, quận, tỉnh/thành…" style="flex:1;min-width:0"><button class="small" id="locGo">Tìm</button></div><div id="locRes"></div>';
+    var old = $("locPerm").querySelector(".muted"); if (old) old.remove();
+    var bb = $("btnBg"); if (bb) bb.remove();
+    $("locPerm").insertBefore(box, $("locPerm").children[2] || null);
+    bindLocSearch(); $("locQ").focus();
+  }
+  function bindLocSearch() {
+    function go() {
+      var q = ($("locQ").value || "").trim(); if (q.length < 2) return;
+      $("locRes").innerHTML = '<div class="muted" style="padding:8px 0">Đang tìm…</div>';
+      fetch("https://geocoding-api.open-meteo.com/v1/search?count=8&language=vi&format=json&name=" + encodeURIComponent(q))
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          var rs = (j && j.results) || [];
+          if (!rs.length) { $("locRes").innerHTML = '<div class="muted" style="padding:8px 0">Không tìm thấy. Thử gõ tên tỉnh/thành hoặc bỏ dấu.</div>'; return; }
+          $("locRes").innerHTML = rs.map(function (r, i) {
+            var sub = [r.admin2, r.admin1, r.country].filter(Boolean).join(", ");
+            return '<button class="calrow" data-i="' + i + '" style="width:100%;text-align:left;background:none;border:0;padding:9px 0;color:inherit"><span class="n"><b>' + esc(r.name) + "</b><small>" + esc(sub) + "</small></span></button>";
+          }).join("");
+          $("locRes").querySelectorAll("button").forEach(function (b) {
+            b.onclick = function () {
+              var r = rs[+b.getAttribute("data-i")];
+              var name = [r.name, r.admin1 && r.admin1 !== r.name ? r.admin1 : ""].filter(Boolean).join(", ");
+              if (NB) NB.setManualLocation(r.latitude, r.longitude, name);
+              setSpin(true); toast("Đã chọn vị trí: " + name); renderLoc();
+            };
+          });
+        })
+        .catch(function () { $("locRes").innerHTML = '<div class="muted" style="padding:8px 0">Không kết nối được máy chủ tìm địa điểm. Kiểm tra mạng rồi thử lại.</div>'; });
+    }
+    $("locGo").onclick = go;
+    $("locQ").onkeydown = function (e) { if (e.key === "Enter") go(); };
+  }
   function renderSettings() {
     $("birth").value = getBirth(); renderBirthInfo();
-    var hasBg = true; try { hasBg = NB && NB.hasBgLocation ? NB.hasBgLocation() : true; } catch (e) {}
-    $("locPerm").innerHTML = hasBg ? '<div class="muted">Widget tự cập nhật đúng phường/xã nơi bạn đang ở, kể cả khi không mở app.</div>'
-      : '<div class="muted" style="margin-bottom:10px">Để widget tự đổi theo nơi bạn đang ở khi không mở app, chọn <b>“Luôn cho phép”</b> vị trí cho Lịch Việt.</div><button class="small" id="btnBg">Cho phép vị trí mọi lúc</button>';
-    if (!hasBg && $("btnBg")) $("btnBg").onclick = function () { NB.requestBgLocation(); };
+    renderLoc();
     var hasCal = false; try { hasCal = NB ? NB.hasCalendar() && canWrite() : false; } catch (e) {}
     if (!hasCal) {
       $("calPerm").innerHTML = '<div class="muted" style="margin-bottom:10px">Cho phép Lịch Việt <b>đọc & ghi lịch</b> của máy để hiện lịch hẹn, thêm sự kiện (đồng bộ Google) và ghi ngày lễ Việt Nam.</div><button class="small" id="btnCal">Cho phép đọc & ghi lịch</button>';

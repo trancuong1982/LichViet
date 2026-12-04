@@ -276,7 +276,7 @@ public final class MapW {
         } else {
             v.setTextViewText(R.id.wx_temp, "--°");
             v.setTextViewText(R.id.wx_desc, "Chưa có dữ liệu");
-            v.setTextViewText(R.id.wx_hilo, "Mở app để lấy vị trí");
+            v.setTextViewText(R.id.wx_hilo, Weather.emptyHint(c));
             v.setTextViewText(R.id.rain, "");
         }
         Intent r = new Intent(c, MapWidget.class).setAction(BaseWidget.ACTION_REFRESH);

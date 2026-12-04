@@ -203,7 +203,7 @@ public final class BigCalW {
         } else {
             v.setTextViewText(R.id.wx_temp, "--°");
             v.setTextViewText(R.id.wx_desc, "Chưa có dữ liệu");
-            v.setTextViewText(R.id.wx_hilo, "Mở app để lấy vị trí");
+            v.setTextViewText(R.id.wx_hilo, Weather.emptyHint(c));
             v.setTextViewText(R.id.rain, "");
         }
         if (WidgetRenderer.refreshing) v.setTextViewText(R.id.rain, "Đang cập nhật…");

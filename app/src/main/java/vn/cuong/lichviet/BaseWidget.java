@@ -51,7 +51,7 @@ public abstract class BaseWidget extends AppWidgetProvider {
 
     /** Tải thời tiết ở luồng nền; widget hiện "Đang cập nhật…" trong lúc chờ. */
     static void refreshAsync(final Context c, android.content.BroadcastReceiver r) {
-        if (!Weather.hasLocation(c) || !busy.compareAndSet(false, true)) return;
+        if ((!Weather.hasLocation(c) && Weather.manualLoc(c)) || !busy.compareAndSet(false, true)) return;
         final android.content.BroadcastReceiver.PendingResult pr = r.goAsync();
         final Context app = c.getApplicationContext();
         WidgetRenderer.refreshing = true;

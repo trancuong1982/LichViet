@@ -391,7 +391,7 @@ public final class WidgetRenderer {
         RemoteViews v = p.v;
         if (!f.weather) { v.setViewVisibility(R.id.bottom_row, View.GONE); return; }
         v.setViewVisibility(R.id.bottom_row, View.VISIBLE);
-        String hint = w != null ? Weather.rainHint(w) : "Mở app để lấy vị trí";
+        String hint = w != null ? Weather.rainHint(w) : Weather.emptyHint(c);
         v.setViewVisibility(R.id.rain_box, hint.isEmpty() ? View.INVISIBLE : View.VISIBLE);
         v.setTextViewText(R.id.rain, hint);
         p.chip(R.id.rain_bg, R.id.rain, 1);

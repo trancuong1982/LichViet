@@ -39,6 +39,26 @@ public final class Weather {
     }
     public static boolean hasLocation(Context c) { return prefs(c).contains("lat"); }
 
+    /* ------------ Chế độ vị trí: "auto" (GPS/mạng – mặc định) hoặc "manual" (chọn tay cho máy không có GPS) ------------ */
+    /** Gợi ý khi widget chưa có thời tiết. */
+    public static String emptyHint(Context c) {
+        return hasLocation(c) ? "Chưa tải được · chạm để thử lại" : "Chưa có vị trí · mở app › Cài đặt";
+    }
+    public static boolean manualLoc(Context c) { return "manual".equals(prefs(c).getString("loc_mode", "auto")); }
+    public static String manualName(Context c) { return prefs(c).getString("man_name", ""); }
+    /** Lưu vị trí chọn tay và chuyển sang chế độ chọn tay. */
+    public static void setManual(Context c, double lat, double lon, String name) {
+        String key = String.format(Locale.US, "%.3f,%.3f", lat, lon);
+        prefs(c).edit().putString("loc_mode", "manual").putString("man_name", name)
+                .putString("man_lat", String.valueOf(lat)).putString("man_lon", String.valueOf(lon))
+                .putString("lat", String.valueOf(lat)).putString("lon", String.valueOf(lon))
+                .putString("place", name).putString("place_key", key).remove("w_json").apply();
+    }
+    /** Quay về tự động (GPS). Vị trí cũ giữ tạm tới khi định vị được điểm mới. */
+    public static void setAuto(Context c) {
+        prefs(c).edit().putString("loc_mode", "auto").putLong("loc_ts", 0).putString("place_key", "").apply();
+    }
+
     public static JSONObject cached(Context c) {
         try {
             String s = prefs(c).getString("w_json", null);
@@ -71,7 +91,8 @@ public final class Weather {
             String place = p.getString("place", "");
             String placeKey = p.getString("place_key", "");
             String key = String.format(Locale.US, "%.3f,%.3f", Double.parseDouble(lat), Double.parseDouble(lon));
-            if (place.isEmpty() || !key.equals(placeKey)) {
+            if (manualLoc(c)) { place = manualName(c); placeKey = key; }
+            else if (place.isEmpty() || !key.equals(placeKey)) {
                 String np = reverseGeocode(c, Double.parseDouble(lat), Double.parseDouble(lon));
                 if (np != null && !np.isEmpty()) { place = np; placeKey = key; }
             }
@@ -160,6 +181,7 @@ public final class Weather {
     @SuppressWarnings("MissingPermission")
     /** Lấy vị trí chính xác cho widget: ưu tiên định vị mới (GPS) ≤ 100 m, sau đó vị trí gần nhất ≤ 150 m. */
     static void tryUpdateLocation(Context c) {
+        if (manualLoc(c)) return;                              // chọn tay: không dò vị trí
         try {
             boolean fine = c.checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED;
             if (!fine && c.checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION) != android.content.pm.PackageManager.PERMISSION_GRANTED) return;

@@ -155,6 +155,28 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public String getLocMode() {
+            try {
+                android.content.SharedPreferences p = Weather.prefs(MainActivity.this);
+                return new JSONObject().put("mode", Weather.manualLoc(MainActivity.this) ? "manual" : "auto")
+                        .put("name", Weather.manualName(MainActivity.this))
+                        .put("lat", p.getString("lat", "")).put("lon", p.getString("lon", ""))
+                        .put("acc", p.getFloat("loc_acc", -1)).put("locTs", p.getLong("loc_ts", 0))
+                        .put("wTs", Weather.cachedTs(MainActivity.this)).put("place", Weather.place(MainActivity.this))
+                        .put("perm", hasLocPermission()).toString();
+            } catch (Exception e) { return "{}"; }
+        }
+        @JavascriptInterface
+        public void setManualLocation(double lat, double lon, String name) {
+            Weather.setManual(MainActivity.this, lat, lon, name);
+            main.post(() -> { WidgetRenderer.updateAll(MainActivity.this); refreshInBackground(); });
+        }
+        @JavascriptInterface
+        public void setAutoLocation() {
+            Weather.setAuto(MainActivity.this);
+            main.post(MainActivity.this::startLocation);
+        }
+        @JavascriptInterface
         public int getInterval() { return Weather.interval(MainActivity.this); }
 
         @JavascriptInterface
@@ -247,6 +269,7 @@ public class MainActivity extends Activity {
     }
 
     private void startLocation() {
+        if (Weather.manualLoc(this)) { refreshInBackground(); maybeAskCalendar(); return; }   // vị trí chọn tay
         if (!hasLocPermission()) {
             requestPermissions(new String[]{
                     Manifest.permission.ACCESS_FINE_LOCATION,
@@ -343,7 +366,7 @@ public class MainActivity extends Activity {
     private void sendError() {
         // Không lấy được vị trí mới: dùng vị trí đã lưu (nếu có)
         if (Weather.hasLocation(this)) { refreshInBackground(); return; }
-        main.post(() -> web.evaluateJavascript("window.onNativeWeather(\"\"," + JSONObject.quote("Chưa có quyền vị trí / GPS đang tắt") + ")", null));
+        main.post(() -> web.evaluateJavascript("window.onNativeWeather(\"\"," + JSONObject.quote("Không lấy được vị trí. Nếu máy không có GPS, vào Cài đặt › Vị trí › Chọn tay") + ")", null));
     }
 
     @Override

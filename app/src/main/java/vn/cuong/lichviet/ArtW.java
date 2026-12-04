@@ -313,7 +313,7 @@ public final class ArtW {
         } else {
             v.setTextViewText(R.id.wx_temp, "--°");
             v.setTextViewText(R.id.wx_desc, "Chưa có dữ liệu");
-            v.setTextViewText(R.id.wx_hilo, "Mở app để lấy vị trí");
+            v.setTextViewText(R.id.wx_hilo, Weather.emptyHint(c));
         }
         if (WidgetRenderer.refreshing) v.setTextViewText(R.id.wx_hilo, "Đang cập nhật…");
         Intent r = new Intent(c, ArtWidget.class).setAction(BaseWidget.ACTION_REFRESH);
