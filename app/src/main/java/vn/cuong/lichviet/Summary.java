@@ -478,19 +478,23 @@ public final class Summary {
     }
 
     /* ---------------- Ảnh: ánh sáng loang của kính ---------------- */
-    static Bitmap gloss(boolean light) {
-        float s = 1.5f;
-        int W = Math.round(400 * s), H = Math.round(300 * s);
+    static Bitmap gloss(boolean light) { return gloss(light, 400, 300, 26); }
+
+    /** Lớp bóng kính đúng tỉ lệ widget (tránh méo góc khi kéo giãn). */
+    static Bitmap gloss(boolean light, int wDp, int hDp, float radiusDp) {
+        float s = 1.5f * Math.min(1f, (float) Math.sqrt(120000.0 / (wDp * hDp)));
+        int W = Math.round(wDp * s), H = Math.round(hDp * s);
+        float kx = wDp / 400f, ky = hDp / 300f;
         Bitmap b = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
         Canvas cv = new Canvas(b);
         Path clip = new Path();
-        clip.addRoundRect(new RectF(0, 0, W, H), 26 * s, 26 * s, Path.Direction.CW);
+        clip.addRoundRect(new RectF(0, 0, W, H), radiusDp * s, radiusDp * s, Path.Direction.CW);
         cv.clipPath(clip);
         Paint pt = new Paint(Paint.ANTI_ALIAS_FLAG);
         int a1 = light ? 0x5AFFFFFF : 0x2EFFFFFF, a2 = light ? 0x2EFFFFFF : 0x17FFFFFF;
-        pt.setShader(new RadialGradient(70 * s, 0, 170 * s, a1, 0x00FFFFFF, Shader.TileMode.CLAMP));
+        pt.setShader(new RadialGradient(70 * kx * s, 0, 170 * Math.max(kx, ky) * s, a1, 0x00FFFFFF, Shader.TileMode.CLAMP));
         cv.drawRect(0, 0, W, H, pt);
-        pt.setShader(new RadialGradient(360 * s, 300 * s, 130 * s, a2, 0x00FFFFFF, Shader.TileMode.CLAMP));
+        pt.setShader(new RadialGradient(360 * kx * s, 300 * ky * s, 130 * Math.max(kx, ky) * s, a2, 0x00FFFFFF, Shader.TileMode.CLAMP));
         cv.drawRect(0, 0, W, H, pt);
         // vệt sáng mảnh ở mép trên
         pt.setShader(new LinearGradient(0, 0, 0, 14 * s, light ? 0x66FFFFFF : 0x33FFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP));
