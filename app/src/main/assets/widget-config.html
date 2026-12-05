@@ -306,7 +306,7 @@ input[type=range]{width:100%;accent-color:var(--tile)}
       '<div class="ell" style="font-size:10px;color:' + P.fg2 + '">' + (cur ? Math.round(w.daily.temperature_2m_max[0]) + "°/" + Math.round(w.daily.temperature_2m_min[0]) + "° · ẩm " + cur.relative_humidity_2m + "%" : "") + "</div>" +
       '<div style="display:flex;margin-top:3px">' + fc + '</div><div class="ell" style="font-size:10px;font-weight:700">' + (w ? WX.rainHint(w) : "") + " ⟳</div></div>" : "";
     var pl = data && data.place ? data.place : "", prov = pl.split(",").pop().trim().replace(/^Thành phố /, "TP. ").replace(/^Tỉnh /, "");
-    var place = cfg.place && pl ? '<div class="ell" style="font-size:12px;font-weight:700;text-align:center"><span style="color:#FF8A00">●</span> ' + shortPlace(pl) + '</div><div class="ell" style="font-size:10px;text-align:center;color:' + P.fg2 + '">' + (provOf(pl) !== shortPlace(pl) ? provOf(pl) : "") + "</div>" : "";
+    var place = cfg.place && pl ? '<div class="ell" style="font-size:12px;font-weight:700;text-align:center"><span style="color:#FF8A00">●</span> ' + shortPlace(pl) + "</div>" : "";
     var hh = cfg.h24 ? pad(hr) : ((hr % 12) || 12);
     var hh = cfg.h24 ? pad(hr) : ((hr % 12) || 12);
     var hint = w ? WX.rainHint(w).replace("Có thể mưa trong giờ này", "Mưa giờ này").replace("Có thể mưa khoảng ", "Mưa ~").replace("Có dông khoảng ", "Dông ~").replace("Không mưa trong 12 giờ tới", "Không mưa 12h").replace(" (", " · ").replace("%)", "%") : "";

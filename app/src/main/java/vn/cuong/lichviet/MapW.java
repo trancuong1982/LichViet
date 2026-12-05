@@ -74,7 +74,7 @@ public final class MapW {
     /** Vẽ bản đồ VN, sáng tại vị trí GPS. */
     static Bitmap drawMap(Context c, Summary.P p, float dens, double lat, double lon, boolean hasLoc) {
         MapData m = map(c);
-        float wDp = 100;
+        float wDp = 112;
         float s = wDp * dens / m.W;
         int Wp = Math.round(m.W * s), Hp = Math.round(m.H * s);
         Bitmap b = Bitmap.createBitmap(Math.max(1, Wp), Math.max(1, Hp), Bitmap.Config.ARGB_8888);
@@ -102,6 +102,20 @@ public final class MapW {
         dot.setColor(dt ? 0xCC2D4BA0 : 0xD9FFFFFF);
         for (float[] arr : new float[][]{m.hs, m.ts})
             if (arr != null) for (int i = 0; i < arr.length; i += 2) cv.drawCircle(arr[i] * s, arr[i + 1] * s, 1.1f * dens, dot);
+        Paint lb = new Paint(Paint.ANTI_ALIAS_FLAG);
+        lb.setColor(dt ? 0xB316203A : 0xD9FFFFFF);
+        lb.setTypeface(android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD_ITALIC));
+        lb.setTextSize(17 * s);
+        if (!dt) lb.setShadowLayer(1.2f * dens, 0, 0.5f * dens, 0x66000000);
+        if (m.hs != null) {                                   // Hoàng Sa: ngay trên cụm đảo
+            lb.setTextAlign(Paint.Align.CENTER);
+            float cx = Math.min(center(m.hs)[0], m.W - 36) * s;
+            cv.drawText("Hoàng Sa", cx, (minY(m.hs) - 7) * s, lb);
+        }
+        if (m.ts != null) {                                   // Trường Sa: dưới cụm đảo, canh mép phải
+            lb.setTextAlign(Paint.Align.RIGHT);
+            cv.drawText("Trường Sa", Wp - 1 * s, Math.min(maxY(m.ts) + 15, m.H - 4) * s, lb);
+        }
         // vị trí GPS: vùng tỏa sáng + vòng + điểm
         if (hasLoc) {
             float x = (float) ((lon - m.lon0) * m.k * m.sx) * s, y = (float) ((m.lat1 - lat) * m.sx) * s;
@@ -216,20 +230,30 @@ public final class MapW {
         v.setTextViewText(R.id.d_lunar, "ÂL " + WidgetRenderer.lunarDM(L) + " · " + Lunar.canChiYear(L.year));
         v.setTextColor(R.id.d_lunar, p.fg2);
 
-        List<CharSequence> rem = new ArrayList<>();
-        for (CalendarEvents.Ev e : CalendarEvents.upcoming(c, 1)) {
-            if (e.d != d || e.m != mo) continue;
+        // ----- Sự kiện sắp tới: 2 dòng (widget đủ cao) hoặc 1 dòng; ngày dương trước · nội dung sau -----
+        int[] wh = Scale.size(c, m, id, "map");
+        int maxEv = wh[1] / Math.max(1f, sk) >= 235 ? 2 : 1;
+        int[] remIds = {R.id.rem1, R.id.rem2};
+        int n = 0;
+        for (CalendarEvents.Ev e : CalendarEvents.upcoming(c, 60)) {
+            if (n >= maxEv) break;
             int col = e.kind == CalendarEvents.PERSONAL ? (light ? p.acc : 0xFF8FC2FF) : e.kind == CalendarEvents.HOLIDAY ? p.red : p.gold;
+            boolean today = e.d == d && e.m == mo && e.y == y;
+            String title = e.title;
+            if (!e.allDay && e.kind == CalendarEvents.PERSONAL) {
+                Calendar t = Calendar.getInstance(); t.setTimeInMillis(e.start);
+                title = WidgetRenderer.two(t.get(Calendar.HOUR_OF_DAY)) + ":" + WidgetRenderer.two(t.get(Calendar.MINUTE)) + " " + title;
+            }
             SpannableStringBuilder sb = new SpannableStringBuilder();
             Summary.append(sb, "● ", col, true);
-            Summary.append(sb, e.title, e.kind == CalendarEvents.PERSONAL ? p.fg : col, true);
-            if (e.kind == CalendarEvents.PERSONAL) rem.add(0, sb); else rem.add(sb);
+            Summary.append(sb, today ? "Hôm nay" : WidgetRenderer.two(e.d) + "/" + WidgetRenderer.two(e.m), p.fg, true);
+            Summary.append(sb, " · ", p.fg2, false);
+            Summary.append(sb, title, e.kind == CalendarEvents.PERSONAL ? p.fg : col, e.kind != CalendarEvents.PERSONAL);
+            v.setViewVisibility(remIds[n], View.VISIBLE);
+            v.setTextViewText(remIds[n], sb);
+            n++;
         }
-        int[] remIds = {R.id.rem1, R.id.rem2};
-        for (int i = 0; i < 2; i++) {
-            if (i < rem.size()) { v.setViewVisibility(remIds[i], View.VISIBLE); v.setTextViewText(remIds[i], rem.get(i)); }
-            else v.setViewVisibility(remIds[i], View.GONE);
-        }
+        for (; n < 2; n++) v.setViewVisibility(remIds[n], View.GONE);
         int ct = f.tuoi ? WidgetRenderer.chiTuoi(c) : -1;
         if (ct >= 0) {
             Lunar.DanhGia g = Lunar.danhGia(d, mo, y, ct);
@@ -297,8 +321,6 @@ public final class MapW {
         SpannableStringBuilder ps = new SpannableStringBuilder();
         if (!pl[0].isEmpty()) { Summary.append(ps, "● ", 0xFFFF8A00, true); Summary.append(ps, pl[0], p.fg, true); }
         v.setTextViewText(R.id.place, f.place ? ps : "");
-        v.setTextViewText(R.id.prov, f.place ? pl[1] : "");
-        v.setTextColor(R.id.prov, p.fg2);
         m.updateAppWidget(id, v);
     }
 
