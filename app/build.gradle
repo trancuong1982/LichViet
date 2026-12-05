@@ -7,20 +7,31 @@ android {
     compileSdk 34
 
     defaultConfig {
-        applicationId "vn.cuong.lichviet"
+        applicationId "vn.tomtom.lichviet"
         minSdk 26
         targetSdk 34
-        versionCode 36
-        versionName "2.33"
+        versionCode 37
+        versionName "3.0"
     }
 
     // Khóa ký cố định để các bản cập nhật cài đè lên nhau được (không phải gỡ app)
+    // Khóa ký: khóa riêng (release.jks, giải mã khi build bằng secret KEYSTORE_PASS) – đã đăng ký với Google
+    // cho tên gói vn.tomtom.lichviet. Không có khóa riêng thì dùng khóa cũ (chỉ để build thử).
+    def relKs = file('release.jks')
+    def relPw = System.getenv('KEYSTORE_PASS')
     signingConfigs {
         debug {
-            storeFile file('debug.keystore')
-            storePassword 'android'
-            keyAlias 'androiddebugkey'
-            keyPassword 'android'
+            if (relKs.exists() && relPw) {
+                storeFile relKs
+                storePassword relPw
+                keyAlias 'lichviet'
+                keyPassword relPw
+            } else {
+                storeFile file('debug.keystore')
+                storePassword 'android'
+                keyAlias 'androiddebugkey'
+                keyPassword 'android'
+            }
         }
     }
 

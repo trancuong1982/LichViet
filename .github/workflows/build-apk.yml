@@ -22,7 +22,16 @@ jobs:
         with:
           gradle-version: '8.7'
 
+      - name: Giải mã khóa ký riêng
+        env:
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+        run: |
+          if [ -z "$KEYSTORE_PASS" ]; then echo "::error::Chưa có secret KEYSTORE_PASS – không build để tránh APK ký sai khóa"; exit 1; fi
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in app/release.jks.enc -out app/release.jks -pass env:KEYSTORE_PASS
+
       - name: Build APK
+        env:
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
         run: gradle assembleDebug --no-daemon
 
       - name: Upload artifact
