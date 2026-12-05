@@ -29,6 +29,15 @@ public class MainActivity extends Activity {
     private static final int REQ_BG = 103;
     private WebView web;
     private final Handler main = new Handler(Looper.getMainLooper());
+    private String pendingOpen;
+    private static final int REQ_NOTI = 104;
+
+    @Override
+    protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        String o = i.getStringExtra("open");
+        if ("cd".equals(o) && web != null) web.evaluateJavascript("window.__openCd && window.__openCd()", null);
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -42,7 +51,9 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new WebViewClient());
         web.addJavascriptInterface(new Bridge(), "AndroidBridge");
         setContentView(web);
+        pendingOpen = getIntent() != null ? getIntent().getStringExtra("open") : null;
         web.loadUrl("file:///android_asset/index.html");
+        Countdown.scheduleDaily(this);
         // Làm mới lịch "Lịch Việt – Ngày lễ" trên máy khi sang năm mới (chạy nền, chỉ khi đã có quyền)
         if (CalendarWriter.canWrite(this) && CalendarWriter.holidaySyncOn(this))
             new Thread(() -> CalendarWriter.syncHolidays(this, true)).start();
@@ -154,6 +165,28 @@ public class MainActivity extends Activity {
             main.post(() -> WidgetRenderer.updateAll(MainActivity.this));
         }
 
+        /* ----- Đếm ngược ----- */
+        @JavascriptInterface
+        public String takeOpen() { String o = pendingOpen; pendingOpen = null; return o == null ? "" : o; }
+        @JavascriptInterface
+        public String cdList() { return Countdown.listJson(MainActivity.this); }
+        @JavascriptInterface
+        public String cdPreview(String json) {
+            try { return Countdown.preview(new JSONObject(json)); } catch (Exception e) { return "{}"; }
+        }
+        @JavascriptInterface
+        public String cdSave(String json) {
+            try {
+                String id = Countdown.save(MainActivity.this, new JSONObject(json));
+                main.post(() -> { WidgetRenderer.updateAll(MainActivity.this); askNotifications(); });
+                return id;
+            } catch (Exception e) { return ""; }
+        }
+        @JavascriptInterface
+        public void cdDelete(String id) {
+            Countdown.delete(MainActivity.this, id);
+            main.post(() -> WidgetRenderer.updateAll(MainActivity.this));
+        }
         @JavascriptInterface
         public String getLocMode() {
             try {
@@ -266,6 +299,15 @@ public class MainActivity extends Activity {
     private boolean hasLocPermission() {
         return checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
                 || checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    /** Android 13+: xin quyền thông báo cho nhắc đếm ngược (1 lần). */
+    private void askNotifications() {
+        if (android.os.Build.VERSION.SDK_INT < 33) return;
+        if (checkSelfPermission("android.permission.POST_NOTIFICATIONS") == PackageManager.PERMISSION_GRANTED) return;
+        if (Weather.prefs(this).getBoolean("askedNoti", false)) return;
+        Weather.prefs(this).edit().putBoolean("askedNoti", true).apply();
+        requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, REQ_NOTI);
     }
 
     private void startLocation() {

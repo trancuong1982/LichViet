@@ -72,6 +72,14 @@
   </section>
 
   <!-- CÀI ĐẶT -->
+  <section id="tab-cd" class="tab">
+    <div class="head"><div><div class="s" id="cdToday"></div><div class="b">Đếm ngược</div></div></div>
+    <div class="chips" id="cdFilter" style="flex-wrap:nowrap;overflow-x:auto"></div>
+    <div class="card" id="cdList"></div>
+    <div class="card hide" id="cdPastBox"><div class="sec">ĐÃ QUA (sự kiện 1 lần)</div><div id="cdPast"></div></div>
+    <div class="note">Mỗi sự kiện nhắc 2 lần: 7:00 sáng hôm trước và 7:00 sáng ngày diễn ra.</div>
+    <button class="fab" id="cdAdd" aria-label="Thêm sự kiện đếm ngược">+</button>
+  </section>
   <section id="tab-set" class="tab">
     <div class="head"><div><div class="s">Lịch Việt</div><div class="b">Cài đặt</div></div></div>
     <div class="card">
@@ -93,7 +101,7 @@
       <div class="muted" style="margin-top:10px">Hoặc giữ lâu màn hình chính → Tiện ích (Widget) → Lịch Việt.</div>
     </div>
     <div class="card"><div class="sec">WIDGET ĐANG DÙNG</div><div id="myWidgets"></div></div>
-    <div class="note">Giao diện sáng/tối tự theo cài đặt của máy.<br>Lịch Việt 2.28 · Âm lịch theo thuật toán thiên văn, múi giờ GMT+7<br><b>Tác giả: Tom Tom</b></div>
+    <div class="note">Giao diện sáng/tối tự theo cài đặt của máy.<br>Lịch Việt 2.29 · Âm lịch theo thuật toán thiên văn, múi giờ GMT+7<br><b>Tác giả: Tom Tom</b></div>
   </section>
 </main>
 
@@ -145,10 +153,35 @@
   </main>
 </div>
 
+<div class="screen" id="scrCd">
+  <main style="display:flex;flex-direction:column;gap:12px">
+    <div class="sh"><button id="cdBack" aria-label="Quay lại">‹</button><b id="cdTitleBar">Thêm ngày đếm ngược</b></div>
+    <div class="card form">
+      <label class="field">Tên sự kiện<input id="cdName" type="text" maxlength="60" placeholder="Ví dụ: Sinh nhật Mẹ, Giỗ ông nội…"></label>
+      <div class="sec">LOẠI</div>
+      <div class="cdtypes" id="cdType"></div>
+    </div>
+    <div class="card form">
+      <div class="sec">NGÀY</div>
+      <div class="seg" id="cdCal"><button data-v="l" class="on">Âm lịch</button><button data-v="s">Dương lịch</button></div>
+      <div class="row3"><label class="field">Ngày<select id="cdD"></select></label><label class="field">Tháng<select id="cdM"></select></label><label class="field" id="cdYLab">Năm gốc<input id="cdY" type="number" min="1900" max="2100" placeholder="Không bắt buộc"></label></div>
+      <div class="sec" style="margin-top:4px">LẶP LẠI</div>
+      <div class="seg" id="cdRep"><button data-v="y" class="on">Hằng năm</button><button data-v="o">Một lần</button></div>
+      <div class="cdprev" id="cdPrev"></div>
+    </div>
+    <div class="card form">
+      <label class="chk"><input type="checkbox" id="cdNoti" checked> <span><b>Thông báo nhắc</b><br><small class="muted">7:00 sáng hôm trước &amp; 7:00 sáng ngày diễn ra</small></span></label>
+    </div>
+    <button class="primary" id="cdSave">Lưu</button>
+    <button class="link danger" id="cdDel" style="display:none">Xoá sự kiện</button>
+  </main>
+</div>
+
 <nav class="bottom">
   <button data-tab="tab-today" class="active"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></span>Hôm nay</button>
   <button data-tab="tab-cal"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM3 10h18M8 3v4M16 3v4"/></svg></span>Lịch</button>
   <button data-tab="tab-weather"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 19h10a4 4 0 0 0 .4-8 6 6 0 0 0-11.3.6A3.7 3.7 0 0 0 7 19z"/></svg></span>Thời tiết</button>
+  <button data-tab="tab-cd"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg></span>Đếm ngược</button>
   <button data-tab="tab-set"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></span>Cài đặt</button>
 </nav>
 <div id="toast"></div>

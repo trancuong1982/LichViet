@@ -13,5 +13,11 @@
     <string name="wname_art">Nghệ thuật 5×3</string>
     <string name="wdesc_art">Số ngày 3D cao, icon thời tiết như thật, châm ngôn, lịch sắp tới, đồng hồ kim</string>
     <string name="wname_bigcal">Lịch tháng lớn 5×3</string>
+    <string name="wname_cda">Đếm ngược 4×2</string>
+    <string name="wdesc_cda">Sự kiện gần nhất + 3 sự kiện kế tiếp (âm &amp; dương lịch)</string>
+    <string name="wname_cdb">Đếm ngược 2×2</string>
+    <string name="wdesc_cdb">Đếm ngược 1 sự kiện bạn chọn</string>
+    <string name="wname_cdc">Đếm ngược 5×3</string>
+    <string name="wdesc_cdc">Sự kiện gần nhất, thanh các điểm sự kiện sắp tới, 4 sự kiện kế tiếp</string>
     <string name="wdesc_bigcal">Lịch tháng có ngày âm, thời tiết, sự kiện, tuổi, châm ngôn</string>
 </resources>

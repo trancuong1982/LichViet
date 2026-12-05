@@ -18,5 +18,6 @@ public class UpdateReceiver extends BroadcastReceiver {
         WidgetRenderer.updateAll(c);
         WidgetRenderer.scheduleMidnight(c);
         WidgetRenderer.schedulePeriodic(c);
+        Countdown.scheduleDaily(c);
     }
 }

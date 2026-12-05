@@ -26,7 +26,8 @@ public final class WidgetRenderer {
 
     @SuppressWarnings("unchecked")
     static final Class<? extends BaseWidget>[] PROVIDERS = new Class[]{
-            ClockWidget.class, DateWidget.class, CompactWidget.class, SummaryQuoteWidget.class, MapWidget.class, ArtWidget.class, BigCalWidget.class};
+            ClockWidget.class, DateWidget.class, CompactWidget.class, SummaryQuoteWidget.class, MapWidget.class, ArtWidget.class, BigCalWidget.class,
+            CdAWidget.class, CdBWidget.class, CdCWidget.class};
 
     /** Đang tải thời tiết (để hiện "Đang cập nhật…" trên widget). */
     static volatile boolean refreshing = false;
@@ -70,6 +71,9 @@ public final class WidgetRenderer {
     }
 
     public static void saveCfg(Context c, int id, String json) { Weather.prefs(c).edit().putString("wcfg_" + id, json).apply(); }
+    public static org.json.JSONObject cfgRaw(Context c, int id) {
+        try { return new org.json.JSONObject(cfgJson(c, id)); } catch (Exception e) { return new org.json.JSONObject(); }
+    }
     public static String cfgJson(Context c, int id) { return Weather.prefs(c).getString("wcfg_" + id, "{}"); }
 
     /* ---------------- Bảng màu ---------------- */
@@ -163,6 +167,9 @@ public final class WidgetRenderer {
         if (cls == MapWidget.class) return "map";
         if (cls == ArtWidget.class) return "art";
         if (cls == BigCalWidget.class) return "bigcal";
+        if (cls == CdAWidget.class) return "cda";
+        if (cls == CdBWidget.class) return "cdb";
+        if (cls == CdCWidget.class) return "cdc";
         return "clock";
     }
     public static Class<? extends BaseWidget> classOf(String type) {
@@ -173,6 +180,9 @@ public final class WidgetRenderer {
             case "map": return MapWidget.class;
             case "art": return ArtWidget.class;
             case "bigcal": return BigCalWidget.class;
+            case "cda": return CdAWidget.class;
+            case "cdb": return CdBWidget.class;
+            case "cdc": return CdCWidget.class;
             default: return ClockWidget.class;
         }
     }
@@ -199,6 +209,7 @@ public final class WidgetRenderer {
         if ("map".equals(type)) { MapW.render(c, m, id, f); return; }
         if ("art".equals(type)) { ArtW.render(c, m, id, f); return; }
         if ("bigcal".equals(type)) { BigCalW.render(c, m, id, f); return; }
+        if (type.startsWith("cd")) { CountdownW.render(c, m, id, f, type); return; }
         RemoteViews v = new RemoteViews(c.getPackageName(), layoutOf(type));
         boolean auto = "auto".equals(f.theme);
         boolean useDark = "dark".equals(f.theme) || (auto && isNight(c));

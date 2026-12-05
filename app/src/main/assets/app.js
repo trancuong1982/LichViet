@@ -346,13 +346,108 @@
   })();
 
   /* ---------- Tab ---------- */
+
+  /* ---------- Đếm ngược (danh sách riêng trong app) ---------- */
+  var CD_T = {
+    bd: { n: "Sinh nhật", c: "#FF7AA2", svg: '<path fill="#FF7AA2" d="M7 11h10a2 2 0 0 1 2 2v7H5v-7a2 2 0 0 1 2-2z"/><path fill="#fff" fill-opacity=".75" d="M5 14h14v2H5z"/><path fill="#FFE08A" d="M11 6h2v5h-2z"/><path fill="#FF9800" d="M12 2.5c1.6 1.6 1.2 3 0 3.6-1.2-.6-1.6-2 0-3.6z"/>' },
+    gio: { n: "Ngày giỗ", c: "#B39DDB", svg: '<path fill="#B39DDB" d="M7 13h10v6.5a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 7 19.5z"/><path stroke="#9C88C9" stroke-width="1.4" d="M9 13V5.5M12 13V4.5M15 13V5.5"/><circle cx="9" cy="4.5" r="1" fill="#FF7043"/><circle cx="12" cy="3.5" r="1" fill="#FF7043"/><circle cx="15" cy="4.5" r="1" fill="#FF7043"/>' },
+    love: { n: "Kỷ niệm", c: "#FF5C6C", svg: '<path fill="#FF5C6C" d="M12 20C3 13 4 6 8.5 6c2 0 3 1.5 3.5 2.5.5-1 1.5-2.5 3.5-2.5C20 6 21 13 12 20z"/>' },
+    other: { n: "Khác", c: "#FFC107", svg: '<path fill="#FFC107" d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.4l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/>' }
+  };
+  var THU7 = ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
+  function cdIcon(t, bg) { var x = CD_T[t] || CD_T.other; return '<span class="cdic" style="background:' + x.c + '26"><svg viewBox="0 0 24 24">' + x.svg + "</svg></span>"; }
+  var cdFilter = "all", cdData = [];
+  function cdLoad() { try { cdData = NB && NB.cdList ? JSON.parse(NB.cdList()) : JSON.parse(localStorage.getItem("cdMock") || "[]"); } catch (e) { cdData = []; } }
+  function cdDaysTxt(e) { return e.days === 0 ? "Hôm nay" : e.days === 1 ? "Ngày mai" : String(e.days); }
+  function renderCd() {
+    cdLoad();
+    var t = new Date(), L = Lunar.solar2Lunar(t.getDate(), t.getMonth() + 1, t.getFullYear());
+    $("cdToday").textContent = "Hôm nay: " + THU7[t.getDay()] + " " + t.getDate() + "/" + (t.getMonth() + 1) + " · ÂL " + L.day + "/" + L.month;
+    var F = [["all", "Tất cả"], ["bd", "Sinh nhật"], ["gio", "Ngày giỗ"], ["love", "Kỷ niệm"], ["other", "Khác"]];
+    $("cdFilter").innerHTML = F.map(function (f) { return '<button class="chp' + (f[0] === cdFilter ? " on" : "") + '" data-v="' + f[0] + '">' + f[1] + "</button>"; }).join("");
+    $("cdFilter").querySelectorAll("button").forEach(function (b) { b.onclick = function () { cdFilter = b.getAttribute("data-v"); renderCd(); }; });
+    var list = cdData.filter(function (e) { return cdFilter === "all" || e.type === cdFilter; });
+    var up = list.filter(function (e) { return !e.past; }), past = list.filter(function (e) { return e.past; });
+    var row = function (e) {
+      var cal = e.lunar ? "ÂL" : "DL", col = e.lunar ? "#B36B00" : "var(--acc)";
+      var sub = '<i style="color:' + col + '">' + cal + " " + e.d + "/" + e.m + (!e.yearly && e.y ? "/" + e.y : "") + "</i>" +
+        (e.past ? " · đã qua " + (-e.days) + " ngày" : " · " + THU7[e.wd] + " " + pad(e.sd) + "/" + pad(e.sm) + (e.note ? " · " + e.note : ""));
+      var num = e.past ? "" : '<div class="n"><b class="' + (e.days <= 7 ? "hot" : "") + '"' + (e.days <= 1 ? ' style="font-size:15px"' : "") + ">" + cdDaysTxt(e) + "</b>" + (e.days > 1 ? "<small>ngày</small>" : "") + "</div>";
+      return '<div class="cdrow' + (e.past ? " past" : "") + '" data-id="' + e.id + '">' + cdIcon(e.type) + '<div class="t"><b>' + esc(e.name) + "</b><small>" + sub + "</small></div>" + num + "</div>";
+    };
+    $("cdList").innerHTML = up.length ? up.map(row).join("") : '<div class="muted" style="padding:14px 0;text-align:center">Chưa có sự kiện. Bấm <b>+</b> để thêm sinh nhật, ngày giỗ, kỷ niệm…</div>';
+    $("cdPastBox").classList.toggle("hide", !past.length);
+    $("cdPast").innerHTML = past.map(row).join("");
+    document.querySelectorAll("#tab-cd .cdrow").forEach(function (r) { r.onclick = function () { openCdForm(cdData.filter(function (e) { return e.id === r.getAttribute("data-id"); })[0]); }; });
+  }
+  var cdCur = null;
+  function cdSeg(id, v) { $(id).querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-v") === v); }); }
+  function cdSegVal(id) { var b = $(id).querySelector("button.on"); return b ? b.getAttribute("data-v") : ""; }
+  function cdFillDays() {
+    var lunar = cdSegVal("cdCal") === "l", keep = +$("cdD").value || 1, max = lunar ? 30 : 31;
+    $("cdD").innerHTML = Array.from({ length: max }, function (_, i) { return "<option>" + (i + 1) + "</option>"; }).join("");
+    $("cdD").value = Math.min(keep, max);
+    var km = +$("cdM").value || 1;
+    $("cdM").innerHTML = Array.from({ length: 12 }, function (_, i) { return '<option value="' + (i + 1) + '">' + (lunar ? (i === 0 ? "Giêng" : i === 11 ? "Chạp" : i + 1) : i + 1) + "</option>"; }).join("");
+    $("cdM").value = km;
+    $("cdYLab").firstChild.textContent = cdSegVal("cdRep") === "o" ? "Năm" : cdSegVal("cdType") === "gio" ? "Năm mất" : "Năm gốc";
+    $("cdY").placeholder = cdSegVal("cdRep") === "o" ? "Bắt buộc" : "Không bắt buộc";
+  }
+  function cdForm() {
+    return { id: cdCur ? cdCur.id : "", name: $("cdName").value.trim(), type: cdSegVal("cdType") || "bd", lunar: cdSegVal("cdCal") === "l",
+      yearly: cdSegVal("cdRep") === "y", noti: $("cdNoti").checked, d: +$("cdD").value, m: +$("cdM").value, y: +$("cdY").value || 0 };
+  }
+  function cdPreview() {
+    var f = cdForm();
+    if (!f.yearly && !f.y) { $("cdPrev").innerHTML = '<span class="muted">Nhập năm diễn ra cho sự kiện một lần.</span>'; return; }
+    var r = {}; try { r = NB && NB.cdPreview ? JSON.parse(NB.cdPreview(JSON.stringify(f))) : {}; } catch (e) {}
+    if (!r.sy) { $("cdPrev").innerHTML = '<span class="muted">Ngày không hợp lệ.</span>'; return; }
+    var lun = f.lunar ? " (ÂL " + f.d + "/" + f.m + ")" : "";
+    $("cdPrev").innerHTML = r.past ? "Đã qua: <b>" + THU7[r.wd] + " " + r.sd + "/" + r.sm + "/" + r.sy + "</b>" + lun + " · " + (-r.days) + " ngày trước"
+      : "Lần tới: <b>" + THU7[r.wd] + " " + r.sd + "/" + r.sm + "/" + r.sy + "</b>" + lun + '<br>Còn <b style="color:#E5261E">' + (r.days === 0 ? "hôm nay" : r.days + " ngày") + "</b>" + (r.note ? " · " + r.note : "");
+  }
+  function openCdForm(e) {
+    cdCur = e || null;
+    $("cdTitleBar").textContent = e ? "Sửa ngày đếm ngược" : "Thêm ngày đếm ngược";
+    $("cdType").innerHTML = ["bd", "gio", "love", "other"].map(function (k) { return '<button data-v="' + k + '">' + cdIcon(k) + CD_T[k].n + "</button>"; }).join("");
+    $("cdType").querySelectorAll("button").forEach(function (b) { b.onclick = function () { cdSeg("cdType", b.getAttribute("data-v")); cdFillDays(); }; });
+    cdSeg("cdType", e ? e.type : "bd"); cdSeg("cdCal", e ? (e.lunar ? "l" : "s") : "l"); cdSeg("cdRep", e ? (e.yearly ? "y" : "o") : "y");
+    $("cdName").value = e ? e.name : ""; $("cdNoti").checked = e ? e.noti : true; $("cdY").value = e && e.y ? e.y : "";
+    $("cdD").value = ""; $("cdM").value = "";
+    cdFillDays(); $("cdD").value = e ? e.d : 1; $("cdM").value = e ? e.m : 1; cdPreview();
+    $("cdDel").style.display = e ? "" : "none"; $("cdDel").textContent = "Xoá sự kiện"; $("cdDel").dataset.arm = "";
+    $("scrCd").classList.add("show"); $("scrCd").scrollTop = 0;
+    history.pushState({ cd: 1 }, "");
+    if (!e) setTimeout(function () { $("cdName").focus(); }, 250);
+  }
+  ["cdCal", "cdRep"].forEach(function (id) { $(id).querySelectorAll("button").forEach(function (b) { b.onclick = function () { cdSeg(id, b.getAttribute("data-v")); cdFillDays(); cdPreview(); }; }); });
+  ["cdD", "cdM", "cdY"].forEach(function (id) { $(id).addEventListener("input", cdPreview); $(id).addEventListener("change", cdPreview); });
+  $("cdBack").onclick = function () { history.back(); };
+  $("cdAdd").onclick = function () { openCdForm(null); };
+  $("cdSave").onclick = function () {
+    var f = cdForm();
+    if (!f.name) { toast("Nhập tên sự kiện"); $("cdName").focus(); return; }
+    if (!f.yearly && !f.y) { toast("Sự kiện một lần cần nhập năm"); return; }
+    if (NB && NB.cdSave) NB.cdSave(JSON.stringify(f));
+    toast("Đã lưu: " + f.name); history.back(); renderCd();
+  };
+  $("cdDel").onclick = function () {
+    var b = $("cdDel");
+    if (!b.dataset.arm) { b.dataset.arm = "1"; b.textContent = "Chạm lần nữa để xoá"; return; }
+    if (NB && NB.cdDelete && cdCur) NB.cdDelete(cdCur.id);
+    toast("Đã xoá"); history.back(); renderCd();
+  };
+  window.addEventListener("popstate", function () { $("scrCd").classList.remove("show"); });
+  window.__openCd = function () { $("scrCd").classList.remove("show"); openTab("tab-cd"); };
   function openTab(id) {
     document.querySelectorAll("nav.bottom button").forEach(function (x) { x.classList.toggle("active", x.getAttribute("data-tab") === id); });
     document.querySelectorAll(".tab").forEach(function (x) { x.classList.toggle("active", x.id === id); });
     if (id === "tab-set") renderSettings();
+    if (id === "tab-cd") renderCd();
     window.scrollTo(0, 0);
   }
   document.querySelectorAll("nav.bottom button").forEach(function (b) { b.onclick = function () { openTab(b.getAttribute("data-tab")); }; });
+  try { if (NB && NB.takeOpen && NB.takeOpen() === "cd") openTab("tab-cd"); } catch (e) {}
 
   /* ---------- Thời tiết ---------- */
   function icon(code, isDay, cls) { return '<div class="ic ' + (cls || "") + '">' + WX.icon(code, isDay) + "</div>"; }
@@ -449,7 +544,8 @@
     { id: "summaryq", name: "Tổng hợp + Châm ngôn", size: "5×3" },
     { id: "map", name: "Bản đồ Việt Nam", size: "5×3" },
     { id: "art", name: "Nghệ thuật", size: "5×3" },
-    { id: "bigcal", name: "Lịch tháng lớn", size: "5×3" }
+    { id: "bigcal", name: "Lịch tháng lớn", size: "5×3" },
+    { id: "cda", name: "Đếm ngược", size: "4×2" }, { id: "cdb", name: "Đếm ngược 1 sự kiện", size: "2×2" }, { id: "cdc", name: "Đếm ngược", size: "5×3" }
   ];
   function renderBirthInfo() {
     var t = tuoiInfo();
