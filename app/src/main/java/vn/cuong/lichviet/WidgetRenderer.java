@@ -210,7 +210,8 @@ public final class WidgetRenderer {
         if ("art".equals(type)) { ArtW.render(c, m, id, f); return; }
         if ("bigcal".equals(type)) { BigCalW.render(c, m, id, f); return; }
         if (type.startsWith("cd")) { CountdownW.render(c, m, id, f, type); return; }
-        RemoteViews v = new RemoteViews(c.getPackageName(), layoutOf(type));
+        float sk = Scale.step(c, m, id, type);
+        RemoteViews v = new RemoteViews(c.getPackageName(), Scale.layout(c, layoutOf(type), sk));
         boolean auto = "auto".equals(f.theme);
         boolean useDark = "dark".equals(f.theme) || (auto && isNight(c));
         Pal L = pal(c, f, "dark".equals(f.theme)), D = pal(c, f, !"light".equals(f.theme));

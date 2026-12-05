@@ -152,17 +152,18 @@ public final class MapW {
     static final int[][] FC = {{R.id.f0_lb, R.id.f0_ic, R.id.f0_t}, {R.id.f1_lb, R.id.f1_ic, R.id.f1_t}, {R.id.f2_lb, R.id.f2_ic, R.id.f2_t}};
 
     static void render(Context c, AppWidgetManager m, int id, WidgetRenderer.Cfg f) {
-        RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_map);
+        float sk = Scale.step(c, m, id, "map");
+        RemoteViews v = new RemoteViews(c.getPackageName(), Scale.layout(c, R.layout.widget_map, sk));
         boolean glass = "glass".equals(f.style), solid = "solid".equals(f.style);
         boolean light = "light".equals(f.tone) || ("auto".equals(f.tone) && Summary.wallpaperLight(c));
         Summary.P p = Summary.palette(light);
-        float dens = c.getResources().getDisplayMetrics().density;
+        float dens = Scale.dens(c, sk);
 
         if (glass) {
             v.setViewVisibility(R.id.bg, View.VISIBLE); v.setViewVisibility(R.id.gloss, View.VISIBLE); v.setViewVisibility(R.id.rim, View.VISIBLE);
             v.setInt(R.id.bg, "setColorFilter", light ? 0xFFFFFFFF : 0xFF0E1428);
             v.setInt(R.id.bg, "setImageAlpha", light ? 140 : 105);
-            v.setImageViewBitmap(R.id.gloss, Summary.gloss(light));
+            v.setImageViewBitmap(R.id.gloss, Summary.glossFor(c, m, id, "map", light));
             v.setInt(R.id.rim, "setImageAlpha", light ? 230 : 95);
         } else if (solid) {
             v.setViewVisibility(R.id.bg, View.VISIBLE); v.setViewVisibility(R.id.gloss, View.GONE); v.setViewVisibility(R.id.rim, View.GONE);

@@ -86,11 +86,12 @@ public final class Summary {
 
     /** q = true: bản có châm ngôn (sự kiện & tuổi gọn lại). */
     static void render(Context c, AppWidgetManager m, int id, WidgetRenderer.Cfg f, boolean q) {
-        RemoteViews v = new RemoteViews(c.getPackageName(), q ? R.layout.widget_summary_q : R.layout.widget_summary);
+        float sk = Scale.step(c, m, id, "summaryq");
+        RemoteViews v = new RemoteViews(c.getPackageName(), Scale.layout(c, q ? R.layout.widget_summary_q : R.layout.widget_summary, sk));
         boolean glass = "glass".equals(f.style), solid = "solid".equals(f.style);
         boolean light = "light".equals(f.tone) || ("auto".equals(f.tone) && wallpaperLight(c));
         P p = palette(light);
-        float dens = c.getResources().getDisplayMetrics().density;
+        float dens = Scale.dens(c, sk);
 
         // Nền kính
         if (glass) {
@@ -99,7 +100,7 @@ public final class Summary {
             v.setViewVisibility(R.id.rim, View.VISIBLE);
             v.setInt(R.id.bg, "setColorFilter", light ? 0xFFFFFFFF : 0xFF0E1428);
             v.setInt(R.id.bg, "setImageAlpha", light ? 140 : 105);
-            v.setImageViewBitmap(R.id.gloss, gloss(light));
+            v.setImageViewBitmap(R.id.gloss, glossFor(c, m, id, "summaryq", light));
             v.setInt(R.id.rim, "setImageAlpha", light ? 230 : 95);
         } else if (solid) {
             // Nền đặc, chỉnh được độ trong suốt
@@ -479,6 +480,13 @@ public final class Summary {
 
     /* ---------------- Ảnh: ánh sáng loang của kính ---------------- */
     static Bitmap gloss(boolean light) { return gloss(light, 400, 300, 26); }
+
+    /** Lớp bóng kính theo đúng kích thước & bo góc của widget. */
+    static Bitmap glossFor(Context c, AppWidgetManager m, int id, String type, boolean light) {
+        int[] s = Scale.size(c, m, id, type);
+        float r = c.getResources().getDimension(R.dimen.widget_radius) / c.getResources().getDisplayMetrics().density;
+        return gloss(light, s[0], s[1], r);
+    }
 
     /** Lớp bóng kính đúng tỉ lệ widget (tránh méo góc khi kéo giãn). */
     static Bitmap gloss(boolean light, int wDp, int hDp, float radiusDp) {

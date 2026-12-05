@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent">
+  <ImageView android:id="@+id/bg" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/widget_bg" android:scaleType="fitXY" />
+  <ImageView android:id="@+id/gloss" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" />
+  <ImageView android:id="@+id/rim" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/glass_rim" android:scaleType="fitXY" />
+  <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:paddingStart="16.8dp" android:paddingEnd="16.8dp" android:paddingTop="12dp" android:paddingBottom="12dp">
+
+    <!-- Tầng 1: icon thời tiết như thật | (vòng trăng âm lịch) | châm ngôn + số ngày 3D cao -->
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal">
+      <ImageView android:id="@+id/wx_icon" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginStart="-7.2dp" android:scaleType="fitStart" android:adjustViewBounds="false" android:src="@drawable/wxr_partly" />
+      <LinearLayout android:layout_width="0dp" android:layout_weight="1.25" android:layout_height="match_parent" android:orientation="vertical" android:gravity="end">
+        <LinearLayout android:id="@+id/quote_box" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="end">
+          <TextView android:id="@+id/quote" android:layout_width="match_parent" android:layout_height="36dp" android:gravity="end|top" android:textSize="12sp" android:textStyle="bold|italic" android:textColor="#FFFFFF" android:maxLines="2" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="12sp" android:autoSizeStepGranularity="0.6sp" android:lineSpacingMultiplier="0.95" android:includeFontPadding="true" android:shadowColor="#40000000" android:shadowRadius="2" android:shadowDy="1" />
+        </LinearLayout>
+        <ImageView android:id="@+id/big3d" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:scaleType="fitEnd" />
+      </LinearLayout>
+    </LinearLayout>
+    <ImageView android:id="@+id/moonring" android:layout_width="105.6dp" android:layout_height="96dp" android:layout_gravity="bottom|center_horizontal" android:layout_marginStart="16.8dp" android:scaleType="fitCenter" />
+    </FrameLayout>
+
+    <!-- Tầng 2: nhiệt độ, mô tả, vị trí | thứ, tháng năm, âm lịch  (+ bầu trời: sao / chim) -->
+    <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2.4dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+      <LinearLayout android:id="@+id/wx_col" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="bottom">
+          <TextView android:id="@+id/wx_temp" android:layout_width="wrap_content" android:layout_height="43.2dp" android:textSize="33.6sp" android:textColor="#FFFFFF" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="21.6sp" android:autoSizeMaxTextSize="33.6sp" android:autoSizeStepGranularity="0.6sp" android:includeFontPadding="true" android:shadowColor="#40000000" android:shadowRadius="2" android:shadowDy="1" android:fontFamily="sans-serif-light"/>
+          <TextView android:id="@+id/wx_desc" android:layout_width="0dp" android:layout_weight="1" android:layout_height="22.8dp" android:textSize="13.8sp" android:textColor="#FFFFFF" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9.6sp" android:autoSizeMaxTextSize="13.8sp" android:autoSizeStepGranularity="0.6sp" android:includeFontPadding="true" android:shadowColor="#40000000" android:shadowRadius="2" android:shadowDy="1" android:fontFamily="sans-serif-medium" android:layout_marginStart="7.2dp" android:layout_marginBottom="4.8dp"/>
+        </LinearLayout>
+        <TextView android:id="@+id/wx_hilo" android:layout_width="match_parent" android:layout_height="19.2dp" android:textSize="12sp" android:textColor="#FFFFFF" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8.4sp" android:autoSizeMaxTextSize="12sp" android:autoSizeStepGranularity="0.6sp" android:includeFontPadding="true" android:shadowColor="#40000000" android:shadowRadius="2" android:shadowDy="1" android:letterSpacing="0.02"/>
+        <TextView android:id="@+id/place" android:layout_width="match_parent" android:layout_height="21.6dp" android:textSize="13.2sp" android:textColor="#FFFFFF" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9.6sp" android:autoSizeMaxTextSize="13.2sp" android:autoSizeStepGranularity="0.6sp" android:includeFontPadding="true" android:shadowColor="#40000000" android:shadowRadius="2" android:shadowDy="1" android:textStyle="bold"/>
+      </LinearLayout>
+      <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="end">
+        <TextView android:id="@+id/d_weekday" android:layout_width="match_parent" android:layout_height="28.8dp" android:textSize="18.6sp" android:textColor="#FFFFFF" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="12sp" android:autoSizeMaxTextSize="18.6sp" android:autoSizeStepGranularity="0.6sp" android:includeFontPadding="true" android:shadowColor="#40000000" android:shadowRadius="2" android:shadowDy="1" android:textStyle="bold" android:gravity="end" android:letterSpacing="0.05"/>
+        <ImageView android:id="@+id/d_rule" android:layout_width="31.2dp" android:layout_height="1.8dp" android:layout_marginTop="2.4dp" android:layout_marginBottom="3.6dp" android:src="@drawable/chip_bg" android:scaleType="fitXY" />
+        <TextView android:id="@+id/d_month" android:layout_width="match_parent" android:layout_height="22.8dp" android:textSize="13.8sp" android:textColor="#FFFFFF" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9.6sp" android:autoSizeMaxTextSize="13.8sp" android:autoSizeStepGranularity="0.6sp" android:includeFontPadding="true" android:shadowColor="#40000000" android:shadowRadius="2" android:shadowDy="1" android:fontFamily="sans-serif-medium" android:gravity="end" android:letterSpacing="0.03"/>
+        <TextView android:id="@+id/d_lunar" android:layout_width="match_parent" android:layout_height="20.4dp" android:textSize="12.6sp" android:textColor="#FFFFFF" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9.6sp" android:autoSizeMaxTextSize="12.6sp" android:autoSizeStepGranularity="0.6sp" android:includeFontPadding="true" android:shadowColor="#40000000" android:shadowRadius="2" android:shadowDy="1" android:gravity="end" android:letterSpacing="0.03"/>
+      </LinearLayout>
+    </LinearLayout>
+    <ImageView android:id="@+id/sky" android:layout_width="93.6dp" android:layout_height="45.6dp" android:layout_gravity="top|center_horizontal" android:layout_marginStart="48dp" android:scaleType="fitCenter" />
+    </FrameLayout>
+
+    <!-- Tầng 3: lịch sắp tới | tuổi + đồng hồ kim lồng số -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="4.8dp" android:gravity="bottom">
+      <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical">
+        <TextView android:id="@+id/ev0" android:layout_width="match_parent" android:layout_height="20.4dp" android:textSize="12.6sp" android:textColor="#FFFFFF" android:singleLine="true" android:ellipsize="end" android:includeFontPadding="true" android:shadowColor="#40000000" android:shadowRadius="2" android:shadowDy="1" />
+        <TextView android:id="@+id/ev1" android:layout_width="match_parent" android:layout_height="20.4dp" android:textSize="12.6sp" android:textColor="#FFFFFF" android:singleLine="true" android:ellipsize="end" android:includeFontPadding="true" android:shadowColor="#40000000" android:shadowRadius="2" android:shadowDy="1" />
+        <TextView android:id="@+id/ev2" android:layout_width="match_parent" android:layout_height="20.4dp" android:textSize="12.6sp" android:textColor="#FFFFFF" android:singleLine="true" android:ellipsize="end" android:includeFontPadding="true" android:shadowColor="#40000000" android:shadowRadius="2" android:shadowDy="1" />
+      </LinearLayout>
+      <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="end" android:layout_marginStart="9.6dp">
+        <TextView android:id="@+id/tuoi" android:layout_width="wrap_content" android:layout_height="20.4dp" android:textSize="12.6sp" android:textColor="#FFFFFF" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9.6sp" android:autoSizeMaxTextSize="12.6sp" android:autoSizeStepGranularity="0.6sp" android:includeFontPadding="true" android:shadowColor="#40000000" android:shadowRadius="2" android:shadowDy="1" android:textStyle="bold" android:gravity="end" android:letterSpacing="0.02"/>
+        <FrameLayout android:layout_width="124.8dp" android:layout_height="52.8dp">
+          <TextClock android:id="@+id/clock" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:format24Hour="HH:mm" android:format12Hour="h:mm" android:textSize="36sp" android:fontFamily="sans-serif-light" android:letterSpacing="0.06" android:textColor="#FFFFFF" android:includeFontPadding="false" android:singleLine="true" />
+          <AnalogClock android:id="@+id/aclock" android:layout_width="52.8dp" android:layout_height="52.8dp" android:layout_gravity="center" android:dial="@drawable/art_dial" android:hand_hour="@drawable/art_hand_hour" android:hand_minute="@drawable/art_hand_minute" />
+          <TextView android:id="@+id/ampm" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="end|bottom" android:textSize="10.8sp" android:textStyle="bold" android:textColor="#FFFFFF" android:includeFontPadding="false" />
+        </FrameLayout>
+      </LinearLayout>
+    </LinearLayout>
+  </LinearLayout>
+</FrameLayout>

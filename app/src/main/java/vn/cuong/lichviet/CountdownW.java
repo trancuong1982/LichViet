@@ -110,6 +110,21 @@ public final class CountdownW {
             text(n.e.name, tx, nameBase, fs, p.fg, true, w - (tx - x) - pw - 6 * u, Paint.Align.LEFT);
             dateLine(n, tx, cy + fs * 1.05f * u, fs * .8f, w - (tx - x), false);
         }
+        /** Dòng kiểu P2: icon · tên (đủ dòng) / ngày · cột số ngày bên phải (số to, chữ "ngày" dưới). */
+        void row2(Countdown.Next n, float x, float y, float w, float h, float fs) {
+            float is = Math.min(h * .8f, fs * 2.4f * u), cy = y + h / 2;
+            icon(n.e.type, x, cy - is / 2, is);
+            String num = n.days == 0 ? "Hôm nay" : n.days == 1 ? "Ngày mai" : String.valueOf(n.days);
+            float nf = n.days <= 1 ? fs * 1.05f : fs * 1.6f;
+            tp.setTypeface(Typeface.DEFAULT_BOLD); tp.setTextSize(nf * u);
+            float nw = Math.max(tp.measureText(num), 24 * u);
+            int ncol = n.days <= 7 ? 0xFFFF8A5C : p.fg;
+            text(num, x + w, cy + (n.days <= 1 ? nf * .35f : nf * .2f) * u, nf, ncol, true, 0, Paint.Align.RIGHT);
+            if (n.days > 1) text("ngày", x + w, cy + nf * .2f * u + fs * .95f * u, fs * .72f, sub(), false, 0, Paint.Align.RIGHT);
+            float tx = x + is + 8 * u, tw = w - (tx - x) - nw - 8 * u;
+            text(n.e.name, tx, cy - fs * .12f * u, fs, p.fg, true, tw, Paint.Align.LEFT);
+            dateLine(n, tx, cy + fs * 1.05f * u, fs * .8f, tw, false);
+        }
         /** Số ngày lớn kiểu 3D trong khung (cx, top, wDp × hDp) + chữ "ngày nữa". Trả về đáy khối. */
         float hero(Countdown.Next n, float cx, float top, float wDp, float hDp, float labelFs) {
             if (n.days <= 1) {
@@ -155,7 +170,7 @@ public final class CountdownW {
             v.setViewVisibility(R.id.bg, View.VISIBLE); v.setViewVisibility(R.id.gloss, View.VISIBLE); v.setViewVisibility(R.id.rim, View.VISIBLE);
             v.setInt(R.id.bg, "setColorFilter", light ? 0xFFFFFFFF : 0xFF0E1428);
             v.setInt(R.id.bg, "setImageAlpha", light ? 140 : 105);
-            v.setImageViewBitmap(R.id.gloss, Summary.gloss(light, wDp0(c, m, id, type)[0], wDp0(c, m, id, type)[1], c.getResources().getDimension(R.dimen.widget_radius) / c.getResources().getDisplayMetrics().density));
+            v.setImageViewBitmap(R.id.gloss, Summary.glossFor(c, m, id, type, light));
             v.setInt(R.id.rim, "setImageAlpha", light ? 230 : 95);
         } else if (solid) {
             v.setViewVisibility(R.id.bg, View.VISIBLE); v.setViewVisibility(R.id.gloss, View.GONE); v.setViewVisibility(R.id.rim, View.GONE);
@@ -167,7 +182,7 @@ public final class CountdownW {
         Intent open = new Intent(c, MainActivity.class).putExtra("open", "cd").setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         v.setOnClickPendingIntent(R.id.root, PendingIntent.getActivity(c, 9300 + id, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
 
-        int[] sz = wDp0(c, m, id, type);
+        int[] sz = Scale.size(c, m, id, type);
         int wDp = sz[0], hDp = sz[1];
         float dens = c.getResources().getDisplayMetrics().density;
         float u = (float) Math.min(dens, Math.sqrt(900_000.0 / (wDp * hDp)));
@@ -222,7 +237,7 @@ public final class CountdownW {
         float hdr = 11 * k;
         g.text(rows > 0 ? "Sắp tới" : "Không còn sự kiện khác", x, pad + hdr * .9f * u, hdr, g.sub(), true, w, Paint.Align.LEFT);
         float y0 = pad + hdr * 1.6f * u, rh = (H - pad - y0) / 3f;
-        for (int i = 0; i < rows; i++) g.row(list.get(i + 1), x, y0 + i * rh, w, rh, 12.5f * k);
+        for (int i = 0; i < rows; i++) g.row2(list.get(i + 1), x, y0 + i * rh, w, rh, 12.5f * k);
     }
 
     /* ---------- B · 2×2: 1 sự kiện, vòng tiến độ ---------- */
@@ -249,48 +264,47 @@ public final class CountdownW {
         g.dateLine(n, cx, y + subFs * 1.6f * u, subFs, W - 14 * u, true);
     }
 
-    /* ---------- C · 5×3: sự kiện gần nhất + thanh điểm sự kiện + 4 sự kiện kế tiếp ---------- */
+    /* ---------- C · 5×3 (PA2): sự kiện gần nhất + thanh điểm (chỉ ngày) + danh sách 2×2, số ngày cột phải ---------- */
     static void drawC(G g, List<Countdown.Next> list, int W, int H, float pad) {
         float u = g.u, Wd = W / u, Hd = H / u;
-        float k = clamp(Math.min(Wd / 350f, Hd / 250f), .9f, 1.6f);
+        float k = clamp(Math.min(Wd / 350f, Hd / 250f), .9f, 1.7f);
         pad = 16 * u * k;
         float inH = H - pad * 2;
-        float topH = inH * .40f, tlH = inH * .24f, listH = inH - topH - tlH;
+        float topH = inH * .40f, tlH = inH * .19f, listH = inH - topH - tlH;
         Countdown.Next n0 = list.get(0);
-        // --- khối trên: số lớn trái, thông tin phải ---
+        // --- khối trên ---
         float labFs = 11 * k;
-        float heroH = clamp(topH / u - labFs * 1.5f, 40, 110), heroW = heroH * 1.3f;
-        float hcx = pad + heroW * u / 2;
-        g.hero(n0, hcx, pad, heroW, heroH, labFs);
+        float heroH = clamp(topH / u - labFs * 1.4f, 40, 120), heroW = heroH * 1.3f;
+        g.hero(n0, pad + heroW * u / 2, pad, heroW, heroH, labFs);
         float x = pad + heroW * u + 14 * u * k;
-        boolean wide = Wd >= 380;
-        float nameFs = 16 * k, subFs = 11.5f * k;
-        float infoW = W - x - pad - (wide ? 80 * u * k : 0);
-        float midY = pad + heroH * u * .45f;                // ngang giữa nét số
+        boolean today = Wd >= 320;
+        float todayW = today ? 62 * u * k : 0;
+        float infoW = W - x - pad - todayW;
+        float nameFs = 16.5f * k, subFs = 12 * k;
         boolean note = !n0.note.isEmpty();
-        float y = midY - (note ? subFs * 1.2f : subFs * .5f) * u;
-        float is = nameFs * 1.4f * u;
-        g.icon(n0.e.type, x, y - nameFs * 1.0f * u, is);
+        float midY = pad + heroH * u * .45f;
+        float y = midY - (note ? subFs * 1.1f : subFs * .4f) * u;
+        float is = nameFs * 1.45f * u;
+        g.icon(n0.e.type, x, y - nameFs * 1.02f * u, is);
         g.text(n0.e.name, x + is + 7 * u, y, nameFs, g.p.fg, true, infoW - is - 7 * u, Paint.Align.LEFT);
         y += subFs * 1.75f * u;
-        g.tp.setTextSize(subFs * .8f * u);
         float cw = g.chip(n0.cal(), x, y, subFs * .8f);
-        String dl = (n0.e.lunar ? n0.e.d + "/" + n0.e.m + " → " : "") + WidgetRenderer.THU[n0.wd] + ", " + pad2(n0.sd) + "/" + pad2(n0.sm) + "/" + n0.sy;
+        String dl = (n0.e.lunar ? n0.e.d + "/" + n0.e.m + " → " : "") + WidgetRenderer.THU[n0.wd] + " " + pad2(n0.sd) + "/" + pad2(n0.sm) + "/" + n0.sy;
         g.text(dl, x + cw + 6 * u, y, subFs, g.sub(), false, infoW - cw - 6 * u, Paint.Align.LEFT);
-        if (note) g.text(n0.note.substring(0, 1).toUpperCase() + n0.note.substring(1), x, y + subFs * 1.6f * u, subFs * 1.05f, g.light ? 0xFFB36B00 : 0xFFFFD27A, true, infoW, Paint.Align.LEFT);
-        if (wide) {
+        if (note) g.text(n0.note.substring(0, 1).toUpperCase() + n0.note.substring(1), x, y + subFs * 1.65f * u, subFs * 1.08f, g.light ? 0xFFB36B00 : 0xFFFFD27A, true, infoW, Paint.Align.LEFT);
+        if (today) {
             Calendar now = Calendar.getInstance();
             int d = now.get(Calendar.DAY_OF_MONTH), mo = now.get(Calendar.MONTH) + 1;
             Lunar.Date L = Lunar.fromSolar(d, mo, now.get(Calendar.YEAR));
             float fs = 10 * k;
             g.text("Hôm nay", W - pad, pad + fs * 1.0f * u, fs, g.sub(), false, 0, Paint.Align.RIGHT);
-            g.text(WidgetRenderer.THU[now.get(Calendar.DAY_OF_WEEK) - 1] + " " + d + "/" + mo, W - pad, pad + fs * 2.4f * u, fs * 1.1f, g.p.fg, true, 0, Paint.Align.RIGHT);
-            g.text("ÂL " + L.day + "/" + L.month, W - pad, pad + fs * 3.7f * u, fs, g.sub(), false, 0, Paint.Align.RIGHT);
+            g.text(WidgetRenderer.THU_NGAN[now.get(Calendar.DAY_OF_WEEK) - 1] + " " + d + "/" + mo, W - pad, pad + fs * 2.45f * u, fs * 1.15f, g.p.fg, true, 0, Paint.Align.RIGHT);
+            g.text("ÂL " + L.day + "/" + L.month, W - pad, pad + fs * 3.75f * u, fs, g.sub(), false, 0, Paint.Align.RIGHT);
         }
-        // --- thanh các điểm sự kiện sắp tới ---
+        // --- thanh điểm: chỉ ghi ngày ---
         int kk = Math.min(5, list.size());
         float dotFs = 10.5f * k;
-        float ty = pad + topH + tlH * .22f, x0 = pad + 18 * u * k, x1 = W - pad - 18 * u * k;
+        float ty = pad + topH + tlH * .3f, x0 = pad + 8 * u * k, x1 = W - pad - 8 * u * k;
         if (kk > 1) {
             g.fp.setShader(new LinearGradient(x0, 0, x1, 0, 0xFFFF8A3D, g.light ? 0x332D4BA0 : 0x33FFFFFF, Shader.TileMode.CLAMP));
             g.cv.drawRoundRect(new RectF(x0, ty - 1.5f * u * k, x1, ty + 1.5f * u * k), 2 * u, 2 * u, g.fp);
@@ -298,20 +312,22 @@ public final class CountdownW {
         }
         for (int i = 0; i < kk; i++) {
             Countdown.Next n = list.get(i);
-            float px = kk == 1 ? x0 : x0 + (x1 - x0) * i / (kk - 1), rr = (i == 0 ? 8 : 5.5f) * u * k;
+            float px = kk == 1 ? x0 : x0 + (x1 - x0) * i / (kk - 1), rr = (i == 0 ? 7.5f : 5f) * u * k;
             if (i == 0) { g.fp.setColor((color(n.e.type) & 0x00FFFFFF) | 0x55000000); g.cv.drawCircle(px, ty, rr + 4 * u * k, g.fp); }
             g.fp.setColor(g.light ? 0xFFFFFFFF : 0xFF1B2240); g.cv.drawCircle(px, ty, rr + 2 * u * k, g.fp);
             g.fp.setColor(color(n.e.type)); g.cv.drawCircle(px, ty, rr, g.fp);
             Paint.Align al = kk > 1 && i == 0 ? Paint.Align.LEFT : kk > 1 && i == kk - 1 ? Paint.Align.RIGHT : Paint.Align.CENTER;
-            float lx = al == Paint.Align.LEFT ? px - rr : al == Paint.Align.RIGHT ? px + rr : px;
-            g.text(pad2(n.sd) + "/" + pad2(n.sm), lx, ty + rr + dotFs * 1.35f * u, dotFs, i == 0 ? (g.light ? 0xFFB36B00 : 0xFFFFD27A) : g.p.fg, true, 0, al);
-            g.text(n.days == 0 ? "Hôm nay" : n.days == 1 ? "Ngày mai" : n.days + " ngày", lx, ty + rr + dotFs * 2.65f * u, dotFs * .9f, g.sub(), false, 0, al);
+            float lx = al == Paint.Align.LEFT ? px - rr - 2 * u : al == Paint.Align.RIGHT ? px + rr + 2 * u : px;
+            g.text(pad2(n.sd) + "/" + pad2(n.sm), lx, ty + rr + dotFs * 1.45f * u, dotFs, i == 0 ? (g.light ? 0xFFB36B00 : 0xFFFFD27A) : g.p.fg, true, 0, al);
         }
-        // --- 4 sự kiện kế tiếp: 2 cột × 2 hàng ---
-        float gy = pad + topH + tlH, colGap = 16 * u * k, colW = (W - pad * 2 - colGap) / 2f, rh = listH / 2f;
+        // --- vạch chia + danh sách 2×2 ---
+        float gy = pad + topH + tlH;
+        g.fp.setColor(g.light ? 0x1A000000 : 0x1FFFFFFF);
+        g.cv.drawRect(pad, gy - 1 * u, W - pad, gy, g.fp);
+        float colGap = 18 * u * k, colW = (W - pad * 2 - colGap) / 2f, rh = listH / 2f;
         for (int i = 1; i < Math.min(5, list.size()); i++) {
             int j = i - 1;
-            g.row(list.get(i), pad + (j % 2) * (colW + colGap), gy + (j / 2) * rh, colW, rh, 12.5f * k);
+            g.row2(list.get(i), pad + (j % 2) * (colW + colGap), gy + (j / 2) * rh, colW, rh, 13 * k);
         }
     }
 }
