@@ -112,18 +112,18 @@ public final class CountdownW {
         }
         /** Dòng kiểu P2: icon · tên (đủ dòng) / ngày · cột số ngày bên phải (số to, chữ "ngày" dưới). */
         void row2(Countdown.Next n, float x, float y, float w, float h, float fs) {
-            float is = Math.min(h * .8f, fs * 2.4f * u), cy = y + h / 2;
+            float is = Math.min(h * .78f, fs * 2.3f * u), cy = y + h / 2;
             icon(n.e.type, x, cy - is / 2, is);
             String num = n.days == 0 ? "Hôm nay" : n.days == 1 ? "Ngày mai" : String.valueOf(n.days);
-            float nf = n.days <= 1 ? fs * 1.05f : fs * 1.6f;
+            float nf = n.days <= 1 ? fs * .95f : fs * 1.4f;
             tp.setTypeface(Typeface.DEFAULT_BOLD); tp.setTextSize(nf * u);
-            float nw = Math.max(tp.measureText(num), 24 * u);
+            float nw = Math.max(tp.measureText(num), 20 * u);
             int ncol = n.days <= 7 ? 0xFFFF8A5C : p.fg;
             text(num, x + w, cy + (n.days <= 1 ? nf * .35f : nf * .2f) * u, nf, ncol, true, 0, Paint.Align.RIGHT);
             if (n.days > 1) text("ngày", x + w, cy + nf * .2f * u + fs * .95f * u, fs * .72f, sub(), false, 0, Paint.Align.RIGHT);
-            float tx = x + is + 8 * u, tw = w - (tx - x) - nw - 8 * u;
+            float tx = x + is + 7 * u, tw = w - (tx - x) - nw - 5 * u;
             text(n.e.name, tx, cy - fs * .12f * u, fs, p.fg, true, tw, Paint.Align.LEFT);
-            dateLine(n, tx, cy + fs * 1.05f * u, fs * .8f, tw, false);
+            dateLine(n, tx, cy + fs * 1.05f * u, fs * .76f, tw, false);
         }
         /** Số ngày lớn kiểu 3D trong khung (cx, top, wDp × hDp) + chữ "ngày nữa". Trả về đáy khối. */
         float hero(Countdown.Next n, float cx, float top, float wDp, float hDp, float labelFs) {
@@ -207,7 +207,7 @@ public final class CountdownW {
     /* ---------- A · 4×2: trái = sự kiện gần nhất, phải = 3 sự kiện kế tiếp ---------- */
     static void drawA(G g, List<Countdown.Next> list, int W, int H, float pad) {
         float u = g.u, Wd = W / u, Hd = H / u;
-        float k = clamp(Math.min(Wd / 330f, Hd / 150f), .9f, 1.5f);
+        float k = clamp(Math.min(Wd / 330f, Hd / 150f), .9f, Scale.tablet(g.c) ? 1.5f : 1f);
         pad = 14 * u * k;
         float leftW = W * .38f, lcx = pad + (leftW - pad) / 2f;
         Countdown.Next n0 = list.get(0);
@@ -243,7 +243,7 @@ public final class CountdownW {
     /* ---------- B · 2×2: 1 sự kiện, vòng tiến độ ---------- */
     static void drawB(G g, Countdown.Next n, int W, int H) {
         float u = g.u, Wd = W / u, Hd = H / u;
-        float k = clamp(Math.min(Wd / 160f, Hd / 165f), .9f, 1.6f);
+        float k = clamp(Math.min(Wd / 160f, Hd / 165f), .9f, Scale.tablet(g.c) ? 1.6f : 1f);
         float nameFs = 13 * k, subFs = 9.5f * k, gap = 6 * u * k;
         float textH = nameFs * 1.4f * u + subFs * 1.5f * u;
         float ring = Math.min(W - 16 * u * k, H - textH - gap - 14 * u * k);
@@ -267,7 +267,7 @@ public final class CountdownW {
     /* ---------- C · 5×3 (PA2): sự kiện gần nhất + thanh điểm (chỉ ngày) + danh sách 2×2, số ngày cột phải ---------- */
     static void drawC(G g, List<Countdown.Next> list, int W, int H, float pad) {
         float u = g.u, Wd = W / u, Hd = H / u;
-        float k = clamp(Math.min(Wd / 350f, Hd / 250f), .9f, 1.7f);
+        float k = clamp(Math.min(Wd / 350f, Hd / 250f), .9f, Scale.tablet(g.c) ? 1.7f : 1f);
         pad = 16 * u * k;
         float inH = H - pad * 2;
         float topH = inH * .40f, tlH = inH * .19f, listH = inH - topH - tlH;
@@ -327,7 +327,7 @@ public final class CountdownW {
         float colGap = 18 * u * k, colW = (W - pad * 2 - colGap) / 2f, rh = listH / 2f;
         for (int i = 1; i < Math.min(5, list.size()); i++) {
             int j = i - 1;
-            g.row2(list.get(i), pad + (j % 2) * (colW + colGap), gy + (j / 2) * rh, colW, rh, 13 * k);
+            g.row2(list.get(i), pad + (j % 2) * (colW + colGap), gy + (j / 2) * rh, colW, rh, 12 * k);
         }
     }
 }

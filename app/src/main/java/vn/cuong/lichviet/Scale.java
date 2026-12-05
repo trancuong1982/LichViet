@@ -12,11 +12,11 @@ public final class Scale {
     /** Kích thước thiết kế chuẩn (dp) của từng loại – trên điện thoại hệ số ≈ 1. */
     static int[] base(String type) {
         switch (type) {
-            case "compact": return new int[]{300, 60};
-            case "clock": case "date": return new int[]{300, 130};
-            case "cda": return new int[]{330, 150};
-            case "cdb": return new int[]{160, 165};
-            default: return new int[]{330, 225};          // 5×3: summaryq, map, art, bigcal, cdc
+            case "compact": return new int[]{340, 70};
+            case "clock": case "date": return new int[]{340, 150};
+            case "cda": return new int[]{340, 160};
+            case "cdb": return new int[]{170, 170};
+            default: return new int[]{380, 260};          // 5×3: summaryq, map, art, bigcal, cdc
         }
     }
 
@@ -31,7 +31,11 @@ public final class Scale {
     }
 
     /** Hệ số phóng: 1.0 / 1.2 / 1.4 / 1.6 theo cạnh "chật" hơn của widget. */
+    /** Máy tính bảng (cạnh nhỏ nhất ≥ 600dp). Điện thoại luôn giữ cỡ chuẩn đã thiết kế. */
+    static boolean tablet(Context c) { return c.getResources().getConfiguration().smallestScreenWidthDp >= 600; }
+
     static float step(Context c, AppWidgetManager m, int id, String type) {
+        if (!tablet(c)) return 1f;
         int[] s = size(c, m, id, type), b = base(type);
         float k = Math.min(s[0] / (float) b[0], s[1] / (float) b[1]);
         return k < 1.15f ? 1f : k < 1.32f ? 1.2f : k < 1.52f ? 1.4f : 1.6f;
