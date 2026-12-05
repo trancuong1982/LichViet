@@ -85,7 +85,7 @@ public final class CountdownW {
         void row(Countdown.Next n, float x, float y, float w, float fs) {
             float is = fs * 2.1f * u;
             icon(n.e.type, x, y, is);
-            float tx = x + is + 7 * u, pillW = 58 * u;
+            float tx = x + is + 7 * u, pillW = 50 * u;
             text(n.e.name, tx, y + fs * 1.0f * u, fs, p.fg, true, w - (tx - x) - pillW - 4 * u, Paint.Align.LEFT);
             float cw = chip(n.cal(), tx, y + fs * 2.05f * u, fs * .78f);
             text(n.e.d + "/" + n.e.m + "  →  " + pad2(n.sd) + "/" + pad2(n.sm), tx + cw + 4 * u, y + fs * 2.05f * u, fs * .86f, sub(), false, w - (tx - x) - pillW - cw, Paint.Align.LEFT);
@@ -163,7 +163,7 @@ public final class CountdownW {
 
     /* ---------- A · 4×2 ---------- */
     static void drawA(G g, List<Countdown.Next> list, int W, int H, float pad) {
-        float u = g.u, leftW = Math.min(W * .36f, 140 * u);
+        float u = g.u, leftW = Math.min(W * .34f, 140 * u);
         Countdown.Next n0 = list.get(0);
         float heroH = Math.min(H / u * .46f, 72);
         float bottom = g.hero(n0, pad + leftW / 2 - 4 * u, H / 2f - (heroH * u + 44 * u) / 2, heroH * 1.3f, heroH);
@@ -210,7 +210,8 @@ public final class CountdownW {
         g.hero(n0, pad + heroW * u / 2, pad - 2 * u, heroW, heroH);
         float x = pad + heroW * u + 10 * u;
         g.icon(n0.e.type, x, pad + 8 * u, 22 * u);
-        g.text(n0.e.name, x + 28 * u, pad + 25 * u, 15, g.p.fg, true, W - x - 28 * u - 80 * u, Paint.Align.LEFT);
+        boolean wide = W / u >= 380;                       // đủ rộng mới hiện khối "Hôm nay" góc phải
+        g.text(n0.e.name, x + 28 * u, pad + 25 * u, 15, g.p.fg, true, W - x - 28 * u - pad - (wide ? 72 * u : 0), Paint.Align.LEFT);
         float cw = g.chip(n0.cal(), x, pad + 45 * u, 9.5f);
         g.text(n0.e.d + "/" + n0.e.m + "  →  " + dateLine(n0) + "/" + n0.sy, x + cw + 5 * u, pad + 45 * u, 11, g.sub(), false, W - x - cw - pad, Paint.Align.LEFT);
         if (!n0.note.isEmpty()) g.text(n0.note.substring(0, 1).toUpperCase() + n0.note.substring(1), x, pad + 62 * u, 11.5f, g.light ? 0xFFB36B00 : 0xFFFFD27A, true, 0, Paint.Align.LEFT);
@@ -218,9 +219,11 @@ public final class CountdownW {
         Calendar now = Calendar.getInstance();
         int d = now.get(Calendar.DAY_OF_MONTH), mo = now.get(Calendar.MONTH) + 1;
         Lunar.Date L = Lunar.fromSolar(d, mo, now.get(Calendar.YEAR));
-        g.text("Hôm nay", W - pad, pad + 8 * u, 9.5f, g.sub(), false, 0, Paint.Align.RIGHT);
-        g.text(WidgetRenderer.THU[now.get(Calendar.DAY_OF_WEEK) - 1] + " " + d + "/" + mo, W - pad, pad + 21 * u, 10.5f, g.p.fg, true, 0, Paint.Align.RIGHT);
-        g.text("ÂL " + L.day + "/" + L.month, W - pad, pad + 33 * u, 9.5f, g.sub(), false, 0, Paint.Align.RIGHT);
+        if (wide) {
+            g.text("Hôm nay", W - pad, pad + 8 * u, 9.5f, g.sub(), false, 0, Paint.Align.RIGHT);
+            g.text(WidgetRenderer.THU[now.get(Calendar.DAY_OF_WEEK) - 1] + " " + d + "/" + mo, W - pad, pad + 21 * u, 10.5f, g.p.fg, true, 0, Paint.Align.RIGHT);
+            g.text("ÂL " + L.day + "/" + L.month, W - pad, pad + 33 * u, 9.5f, g.sub(), false, 0, Paint.Align.RIGHT);
+        }
         // Thanh các điểm sự kiện sắp tới
         int k = Math.min(5, list.size());
         float ty = pad + heroH * u + 26 * u, x0 = pad + 14 * u, x1 = W - pad - 14 * u;
